@@ -198,7 +198,7 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 .nav-tab{flex:0 0 auto;border:1px solid rgba(126,165,197,.18);border-radius:12px;background:rgba(12,27,43,.86);color:#9eb4c7;padding:10px 14px;font-size:12px;font-weight:700;cursor:pointer}
 .nav-tab span{margin-left:5px;color:#6d8ca5;font-size:10px}
 .nav-tab.active{color:#e8fff8;border-color:rgba(47,218,177,.48);background:linear-gradient(120deg,rgba(17,147,128,.25),rgba(24,117,162,.2));box-shadow:inset 0 0 16px rgba(37,205,168,.06)}
-.view-panel[hidden]{display:none!important}
+.view-panel[hidden],.stats[hidden]{display:none!important}
 .overview-hero{padding:22px 20px;border:1px solid rgba(108,174,206,.18);border-radius:19px;background:linear-gradient(125deg,rgba(15,39,58,.96),rgba(8,20,34,.96));margin:12px 0 15px}
 .hero-kicker{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#57d9bb}
 .overview-hero h2{font-size:23px;margin:7px 0 4px;letter-spacing:-.5px}
@@ -1243,14 +1243,12 @@ document.getElementById("saveAlert").addEventListener("click",()=>{
 document.getElementById("cancelModal").addEventListener("click",closeModal);
 document.getElementById("modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
 document.getElementById("search").addEventListener("input",()=>{listPage=1;render()});
-document.getElementById("categoryFilter").addEventListener("change",e=>{activeCategory=e.target.value;render()});
 document.getElementById("sort").addEventListener("change",()=>{listPage=1;render()});
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{
  activeFilter=b.dataset.filter;listPage=1;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();
 }));
 document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>showCategory(b.dataset.category)));
 document.querySelectorAll("[data-open-category]").forEach(b=>b.addEventListener("click",()=>showCategory(b.dataset.openCategory)));
-document.querySelectorAll("[data-page='overview']").forEach(b=>b.addEventListener("click",showOverview));
 document.querySelectorAll("[data-page='overview']").forEach(b=>b.addEventListener("click",showOverview));
 document.getElementById("detailBack").addEventListener("click",()=>showCategory(activeCategory));
 document.getElementById("refreshBtn").addEventListener("click",loadMarket);
