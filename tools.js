@@ -181,13 +181,13 @@ function renderPortfolio(){
 function renderAnalytics(){
  const host=$("#analyticsContent");if(!host)return;
  const t=portfolioTotals(),roi=t.cost>0?t.unrealized/t.cost*100:0;
- const sorted=[...t.positions].sort((a,b)=>b.pnl-a.pnl);
+ const sorted=[...t.positions].sort((a,b)=>(b.pnl??-Infinity)-(a.pnl??-Infinity));
  const max=Math.max(1,...t.positions.map(p=>Math.abs(p.pnl||0)));
  host.innerHTML='<div class="tool-grid"><div class="tool-card"><div class="k">Portfolio Value</div><div class="v">'+money(t.value)+'</div><div class="hint">'+t.open+' open positions</div></div><div class="tool-card"><div class="k">Unrealized Return</div><div class="v '+(roi>=0?"pos":"neg")+'">'+roi.toFixed(2)+'%</div><div class="hint">Open cost basis-এর তুলনায়</div></div><div class="tool-card"><div class="k">Realized P/L</div><div class="v '+(t.realized>=0?"pos":"neg")+'">'+money(t.realized)+'</div><div class="hint">Completed paper sells</div></div></div><h3 style="margin-top:16px">Position Performance</h3>';
  if(!sorted.length){host.insertAdjacentHTML("beforeend",empty("Analytics দেখতে আগে Paper Portfolio-তে transaction যোগ করুন।"));return}
  host.insertAdjacentHTML("beforeend",'<div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Coin</th><th>Value</th><th>Unrealized P/L</th><th>Portfolio Weight</th></tr></thead><tbody>'+sorted.map(p=>{
   const weight=t.value>0?(p.value||0)/t.value*100:0;
-  return '<tr><td>'+esc(p.coin?p.coin.symbol:p.id)+'</td><td>'+money(p.value)+'</td><td class="'+(p.pnl>=0?"pos":"neg")+'">'+money(p.pnl)+'</td><td>'+weight.toFixed(1)+'%<div class="portfolio-bar"><span style="width:'+Math.min(100,weight)+'%"></span></div></td></tr>';
+  return '<tr><td>'+esc(p.coin?p.coin.symbol:p.id)+'</td><td>'+money(p.value)+'</td><td class="'+(p.pnl==null?"muted":p.pnl>=0?"pos":"neg")+'">'+money(p.pnl)+'</td><td>'+weight.toFixed(1)+'%<div class="portfolio-bar"><span style="width:'+Math.min(100,weight)+'%"></span></div></td></tr>';
  }).join("")+'</tbody></table></div><div class="tool-disclaimer">এটি paper portfolio-র হিসাব, বাস্তব রিটার্ন নয়। মূল্য-ডেটা API থেকে পাওয়া সর্বশেষ উপলভ্য দামের ওপর নির্ভরশীল।</div>');
 }
 function renderBackup(){
