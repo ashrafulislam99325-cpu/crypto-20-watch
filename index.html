@@ -1098,8 +1098,9 @@ function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume,source="Bi
  checkAlerts();
 }
 const LIVE_WS_HOSTS=[
- "wss://stream.binance.com:443/stream?streams=",
- "wss://data-stream.binance.vision/stream?streams="
+ "wss://stream.binance.com:9443/ws/",
+ "wss://stream.binance.com:443/ws/",
+ "wss://data-stream.binance.vision/ws/"
 ];
 async function startLiveTicker(){
  if(liveTickerStarted)return;
@@ -1109,14 +1110,14 @@ async function startLiveTicker(){
   COINS.forEach(c=>{livePairToCoinId[(c.symbol+"USDT").toUpperCase()]=c.id});
   liveCoinIds=new Set();
   liveTickerReady=false;
-  render();
-  setLiveFeedStatus("Binance Global Ticker · tracked coins-এর live pair খোঁজা হচ্ছে","connecting");
+  setLiveFeedStatus("Binance raw WebSocket চালু হচ্ছে · প্রথম live tick-এর অপেক্ষা","connecting");
   connectLiveSocket("!ticker@arr");
   startLiveWatchdog();
  }catch(error){
   liveTickerStarted=false;
-  setLiveFeedStatus("Live ticker শুরু করা যায়নি · আবার চেষ্টা হবে","stale");
-  console.warn("Live ticker startup error:",error);
+  const reason=error&&error.message?error.message:String(error);
+  setLiveFeedStatus("Live ticker startup error: "+reason+" · আবার চেষ্টা হবে","stale");
+  console.error("Live ticker startup error:",error);
   setTimeout(()=>{if(!liveTickerStarted)startLiveTicker()},15000);
  }
 }
@@ -1176,7 +1177,9 @@ function connectLiveSocket(streams){
  const base=LIVE_WS_HOSTS[liveWsHostIndex%LIVE_WS_HOSTS.length];
  let socket;
  try{socket=new WebSocket(base+streams)}catch(error){
-  liveWsHostIndex++;
+  const reason=error&&error.message?error.message:String(error);
+  setLiveFeedStatus("WebSocket তৈরি হয়নি: "+reason+" · REST fallback চেষ্টা চলছে","stale");
+  liveWsHostIndex=(liveWsHostIndex+1)%LIVE_WS_HOSTS.length;
   startLivePollingFallback();
   liveReconnectTimer=setTimeout(()=>connectLiveSocket(streams),7000);
   return;
