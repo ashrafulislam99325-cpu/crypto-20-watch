@@ -440,7 +440,7 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 </section>
 
 <div class="footer">
-  <b>ডেটা উৎস:</b> <a href="https://coinpaprika.com/" target="_blank" rel="noopener">CoinPaprika</a> — Powered by CoinPaprika.
+  <b>ডেটা উৎস:</b> <a href="https://coinpaprika.com/" target="_blank" rel="noopener">CoinPaprika</a> — primary · <a href="https://developers.binance.me/en/docs/products/spot/faqs/market_data_only" target="_blank" rel="noopener">Binance Public Market Data</a> — fallback.
   <br>দাম USD-তে দেখানো হয়। Free API-র ডেটা তাৎক্ষণিক নাও হতে পারে; প্রতিটি কয়েনের source update time দেখুন।
   <br>Alert এই ব্রাউজারে সংরক্ষিত থাকে। এই পেজ খোলা থাকলে নির্ধারিত বিরতিতে দাম পরীক্ষা হবে। পেজ বন্ধ থাকলে বা ইন্টারনেট না থাকলে সতর্কবার্তা নাও আসতে পারে।
   <br>এটি শুধু তথ্য পর্যবেক্ষণের টুল—কেনাবেচা করে না এবং বিনিয়োগের পরামর্শ নয়। ক্রিপ্টো সম্পদে বড় ধরনের ঝুঁকি রয়েছে।
@@ -1024,7 +1024,7 @@ function notifyUser(title,body){
 function checkAlerts(){
  let changed=false;
  for(const coin of market){
-   if(!Number.isFinite(coin.price)) continue;
+   if(!Number.isFinite(coin.price)||coin.dataSource==="Cached"||coin.dataSource==="Unavailable") continue;
    const a=alerts[coin.id]; if(!a)continue;
    const hit=a.direction==="above"?coin.price>=a.target:coin.price<=a.target;
    if(hit && !a.triggered){
