@@ -942,6 +942,7 @@ let alerts = readStore("crypto20_alerts", {});
 let lastPrices = {};
 let lastTickChanges = {};
 let liveTickerStarted = false;
+let liveTickerReady = false;
 let liveSocket = null;
 let liveWsHostIndex = 0;
 let livePairToCoinId = {};
@@ -1003,6 +1004,7 @@ function tickMoveText(t){
 }
 function tickMoveMarkup(c){
  const t=lastTickChanges[c.id];
+ if(liveTickerReady&&!liveCoinIds.has(c.id))return `<small class="tick-move waiting" data-live-move="${c.id}">Snapshot · Binance pair নেই</small>`;
  const cls=!t?"waiting":t.direction>0?"up":t.direction<0?"down":"flat";
  return `<small class="tick-move ${cls}" data-live-move="${c.id}">${tickMoveText(t)}</small>`;
 }
@@ -1067,11 +1069,13 @@ async function startLiveTicker(){
    const available=new Set((exchangeInfo.symbols||[]).filter(x=>x.status==="TRADING"&&x.quoteAsset==="USDT"&&x.isSpotTradingAllowed!==false).map(x=>x.symbol));
    const supported=COINS.filter(c=>available.has((c.symbol+"USDT").toUpperCase()));
    liveCoinIds=new Set(supported.map(c=>c.id));
+   liveTickerReady=true;
    livePairToCoinId={};
    supported.forEach(c=>livePairToCoinId[(c.symbol+"USDT").toUpperCase()]=c.id);
    if(!supported.length)throw new Error("No matching USDT spot pairs were found");
    const streams=supported.map(c=>(c.symbol+"usdt").toLowerCase()+"@ticker").join("/");
-   setLiveFeedStatus("Binance Spot live feed প্রস্তুত · "+supported.length+"/50 pairs","connecting");
+   render();
+   setLiveFeedStatus("Binance Spot · "+supported.length+"/50 live pairs · বাকিগুলো market snapshot","connecting");
    connectLiveSocket(streams);
  }catch(error){
    setLiveFeedStatus("Exchange live feed পাওয়া যায়নি · Market snapshot fallback চলছে","stale");
@@ -1089,7 +1093,7 @@ function connectLiveSocket(streams){
  }
  liveSocket=socket;
  socket.onopen=()=>{
-   setLiveFeedStatus("BINANCE SPOT · LIVE TICK · "+liveCoinIds.size+"/50 pairs","live");
+   setLiveFeedStatus("BINANCE SPOT · LIVE TICK · "+liveCoinIds.size+"/50 pairs · বাকিগুলো snapshot","live");
  };
  socket.onmessage=event=>{
    try{
@@ -1143,7 +1147,7 @@ function render(){
    mobile.innerHTML=rows.map(c=>{
      const a=alerts[c.id],changeClass=c.change>=0?"pos":"neg";
      return `<div class="card">
-      <div class="cardtop"><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div><div style="text-align:right"><div class="price"><span class="live-price" data-live-price="${c.id}">${money(c.price)}</span></div><div class="${changeClass}" data-live-24h="${c.id}">${pct(c.change)}</div>${tickMoveMarkup(c)}</div></div>
+      <div class="cardtop"><div class="coin">${coinLogo(c)}<div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div><div style="text-align:right"><div class="price"><span class="live-price" data-live-price="${c.id}">${money(c.price)}</span></div><div class="${changeClass}" data-live-24h="${c.id}">${pct(c.change)}</div>${tickMoveMarkup(c)}</div></div>
       <div class="mobile-thesis">${c.thesis||"প্রজেক্টের ব্যবহার ও বাজার পর্যবেক্ষণ"}<small>Risk: ${c.risk||"উচ্চ অস্থিরতা"}</small></div>
       <div class="cardgrid"><div><div class="k">Market Cap</div><div class="v">${compact(c.cap)}</div></div><div><div class="k">Volume 24h</div><div class="v">${compact(c.volume)}</div></div><div><div class="k">২৪ ঘণ্টা</div><div class="v ${changeClass}">${pct(c.change)}</div></div></div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">
