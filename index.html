@@ -277,6 +277,29 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
  .chart-panel{padding:11px}
 }
 
+
+/* Exchange-style live ticker */
+.live-feed-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 2px 13px;padding:9px 12px;border:1px solid rgba(89,166,199,.2);border-radius:11px;background:rgba(9,24,39,.82);font-size:10px;color:#9db4c7}
+.live-feed-bar strong{font-size:10px;color:#d9f7ee;letter-spacing:.2px}
+.live-feed-bar #liveFeedUpdated{margin-left:auto;color:#7794aa;font-variant-numeric:tabular-nums}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#e8b35b;box-shadow:0 0 10px currentColor;flex:0 0 8px}
+.live-dot.connecting{color:#e8b35b;background:#e8b35b;animation:livePulse 1.2s infinite}
+.live-dot.live{color:#35dfa9;background:#35dfa9}
+.live-dot.stale{color:#ff7788;background:#ff7788}
+@keyframes livePulse{50%{opacity:.35;box-shadow:0 0 2px currentColor}}
+.live-price-cell{min-width:118px}
+.live-price{display:block;font-variant-numeric:tabular-nums;transition:color .12s}
+.tick-move{display:block;font-size:9px;font-weight:800;letter-spacing:.1px;margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tick-move.up{color:#48e0a9}.tick-move.down{color:#ff7788}.tick-move.flat{color:#8da4b8}.tick-move.waiting{color:#718ba1;font-weight:500}
+.tick-flash-up{animation:tickUp .65s ease-out}
+.tick-flash-down{animation:tickDown .65s ease-out}
+@keyframes tickUp{0%{color:#43f0ae;text-shadow:0 0 13px #43f0ae88}100%{color:inherit;text-shadow:none}}
+@keyframes tickDown{0%{color:#ff667d;text-shadow:0 0 13px #ff667d88}100%{color:inherit;text-shadow:none}}
+.coin-icon{position:relative;overflow:hidden;flex:0 0 36px}
+.coin-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#14283d}
+.coin-icon span{position:relative;z-index:0}
+@media(max-width:800px){.live-feed-bar{font-size:9px;padding:8px 10px}.live-feed-bar #liveFeedUpdated{margin-left:0;width:100%}.tick-move{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -352,6 +375,7 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
     </select>
   </div>
   <div class="status" id="status">দামের তথ্য আনা হচ্ছে…</div>
+  <div class="live-feed-bar"><span class="live-dot connecting" id="liveFeedDot"></span><strong id="liveFeedStatus">Exchange live feed connecting…</strong><span id="liveFeedUpdated">অপেক্ষা করুন</span></div>
   <div class="table-wrap">
     <table>
       <thead><tr><th>#</th><th>কয়েন</th><th>Project Thesis / Risk</th><th>দাম (USD)</th><th>২৪ ঘণ্টা</th><th>Market Cap</th><th>Volume 24h</th><th>Price Alert</th><th>History</th></tr></thead>
@@ -916,6 +940,13 @@ let activeFilter = "all";
 let selectedCoin = null;
 let alerts = readStore("crypto20_alerts", {});
 let lastPrices = {};
+let lastTickChanges = {};
+let liveTickerStarted = false;
+let liveSocket = null;
+let liveWsHostIndex = 0;
+let livePairToCoinId = {};
+let liveCoinIds = new Set();
+let liveReconnectTimer = null;
 let firstLoad = true;
 
 function readStore(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch(e){return fallback}}
@@ -960,6 +991,125 @@ function checkAlerts(){
  if(changed)saveStore("crypto20_alerts",alerts);
  updateAlertCount();
 }
+function coinLogo(c){
+ return `<div class="coin-icon"><span>${c.symbol.slice(0,3)}</span><img src="https://static.coinpaprika.com/coin/${encodeURIComponent(c.id)}/logo.png" alt="" loading="lazy" onerror="this.remove()"></div>`;
+}
+function tickMoveText(t){
+ if(!t||t.delta===null)return "LIVE · প্রথম টিকের অপেক্ষায়";
+ const arrow=t.direction>0?"▲":t.direction<0?"▼":"•";
+ const sign=t.delta>0?"+":t.delta<0?"−":"";
+ const pctSign=t.pct>0?"+":t.pct<0?"−":"";
+ return `${arrow} ${sign}${money(Math.abs(t.delta))} · ${pctSign}${Math.abs(t.pct).toFixed(3)}%`;
+}
+function tickMoveMarkup(c){
+ const t=lastTickChanges[c.id];
+ const cls=!t?"waiting":t.direction>0?"up":t.direction<0?"down":"flat";
+ return `<small class="tick-move ${cls}" data-live-move="${c.id}">${tickMoveText(t)}</small>`;
+}
+function setLiveFeedStatus(message,state="connecting"){
+ const label=document.getElementById("liveFeedStatus"),dot=document.getElementById("liveFeedDot");
+ if(label)label.textContent=message;
+ if(dot)dot.className="live-dot "+state;
+}
+function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume){
+ if(!Number.isFinite(price))return;
+ const previous=Number.isFinite(lastPrices[coin.id])?lastPrices[coin.id]:(Number.isFinite(coin.price)?coin.price:null);
+ const delta=previous===null?null:price-previous;
+ const movePct=previous&&previous!==0&&delta!==null?(delta/previous)*100:0;
+ const direction=delta===null?0:delta>0?1:delta<0?-1:0;
+ lastPrices[coin.id]=price;
+ lastTickChanges[coin.id]={delta,pct:movePct,direction,at:Date.now()};
+ coin.price=price;
+ if(Number.isFinite(change24h))coin.change=change24h;
+ if(Number.isFinite(absolute24h))coin.change24hAbsolute=absolute24h;
+ if(Number.isFinite(quoteVolume))coin.volume=quoteVolume;
+ coin.updated=new Date().toISOString();
+ document.querySelectorAll(`[data-live-price="${coin.id}"]`).forEach(el=>{
+   el.textContent=money(price);
+   el.classList.remove("tick-flash-up","tick-flash-down");
+   void el.offsetWidth;
+   if(direction>0)el.classList.add("tick-flash-up");
+   else if(direction<0)el.classList.add("tick-flash-down");
+ });
+ document.querySelectorAll(`[data-live-move="${coin.id}"]`).forEach(el=>{
+   el.textContent=tickMoveText(lastTickChanges[coin.id]);
+   el.className="tick-move "+(direction>0?"up":direction<0?"down":"flat");
+ });
+ document.querySelectorAll(`[data-live-24h="${coin.id}"]`).forEach(el=>{
+   el.textContent=pct(coin.change);
+   el.classList.remove("pos","neg");
+   el.classList.add(coin.change>=0?"pos":"neg");
+ });
+ const detailPrice=document.querySelector("#detailContent .detail-price");
+ if(currentPage==="detail"&&currentCoinId===coin.id&&detailPrice)detailPrice.textContent=money(price);
+ const updated=document.getElementById("liveFeedUpdated");
+ if(updated)updated.textContent="শেষ টিক: "+new Date().toLocaleTimeString("bn-BD");
+ checkAlerts();
+}
+const LIVE_WS_HOSTS=[
+ "wss://stream.binance.com:443/stream?streams=",
+ "wss://data-stream.binance.vision/stream?streams="
+];
+async function startLiveTicker(){
+ if(liveTickerStarted)return;
+ liveTickerStarted=true;
+ try{
+   let exchangeInfo=null,lastError=null;
+   for(const endpoint of ["https://data-api.binance.vision/api/v3/exchangeInfo","https://api.binance.com/api/v3/exchangeInfo"]){
+     try{
+       const response=await fetch(endpoint,{cache:"no-store"});
+       if(!response.ok)throw new Error("Exchange symbols HTTP "+response.status);
+       exchangeInfo=await response.json();
+       break;
+     }catch(error){lastError=error}
+   }
+   if(!exchangeInfo)throw lastError||new Error("Exchange symbol list unavailable");
+   const available=new Set((exchangeInfo.symbols||[]).filter(x=>x.status==="TRADING"&&x.quoteAsset==="USDT"&&x.isSpotTradingAllowed!==false).map(x=>x.symbol));
+   const supported=COINS.filter(c=>available.has((c.symbol+"USDT").toUpperCase()));
+   liveCoinIds=new Set(supported.map(c=>c.id));
+   livePairToCoinId={};
+   supported.forEach(c=>livePairToCoinId[(c.symbol+"USDT").toUpperCase()]=c.id);
+   if(!supported.length)throw new Error("No matching USDT spot pairs were found");
+   const streams=supported.map(c=>(c.symbol+"usdt").toLowerCase()+"@ticker").join("/");
+   setLiveFeedStatus("Binance Spot live feed প্রস্তুত · "+supported.length+"/50 pairs","connecting");
+   connectLiveSocket(streams);
+ }catch(error){
+   setLiveFeedStatus("Exchange live feed পাওয়া যায়নি · Market snapshot fallback চলছে","stale");
+   console.warn("Live ticker unavailable:",error);
+ }
+}
+function connectLiveSocket(streams){
+ if(liveReconnectTimer){clearTimeout(liveReconnectTimer);liveReconnectTimer=null}
+ const base=LIVE_WS_HOSTS[liveWsHostIndex%LIVE_WS_HOSTS.length];
+ let socket;
+ try{socket=new WebSocket(base+streams)}catch(error){
+   liveWsHostIndex++;
+   liveReconnectTimer=setTimeout(()=>connectLiveSocket(streams),5000);
+   return;
+ }
+ liveSocket=socket;
+ socket.onopen=()=>{
+   setLiveFeedStatus("BINANCE SPOT · LIVE TICK · "+liveCoinIds.size+"/50 pairs","live");
+ };
+ socket.onmessage=event=>{
+   try{
+     const packet=JSON.parse(event.data),tick=packet.data||packet;
+     if(!tick||!tick.s)return;
+     const id=livePairToCoinId[tick.s.toUpperCase()];
+     if(!id)return;
+     const coin=market.find(c=>c.id===id);
+     if(!coin)return;
+     updateLivePrice(coin,Number(tick.c),Number(tick.P),Number(tick.p),Number(tick.q));
+   }catch(error){console.warn("Live ticker message error:",error)}
+ };
+ socket.onerror=()=>setLiveFeedStatus("Live feed reconnect হচ্ছে…","stale");
+ socket.onclose=()=>{
+   setLiveFeedStatus("Live feed reconnect হচ্ছে…","stale");
+   liveWsHostIndex=(liveWsHostIndex+1)%LIVE_WS_HOSTS.length;
+   liveReconnectTimer=setTimeout(()=>connectLiveSocket(streams),6000);
+ };
+}
+
 function render(){
  const query=document.getElementById("search").value.trim().toLowerCase();
  let allRows=market.filter(c=>{
@@ -982,9 +1132,9 @@ function render(){
      const a=alerts[c.id],changeClass=c.change>=0?"pos":"neg";
      return `<tr>
       <td class="muted">${(listPage-1)*PAGE_SIZE+i+1}</td>
-      <td><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div></td>
+      <td><div class="coin">${coinLogo(c)}<div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div></td>
       <td class="thesis-cell"><div>${c.thesis||"প্রজেক্টের ব্যবহার ও বাজার পর্যবেক্ষণ"}</div><small>Risk: ${c.risk||"উচ্চ অস্থিরতা"}</small></td>
-      <td class="price">${money(c.price)}</td><td class="${changeClass}">${pct(c.change)}</td>
+      <td class="price live-price-cell"><span class="live-price" data-live-price="${c.id}">${money(c.price)}</span>${tickMoveMarkup(c)}</td><td class="${changeClass}" data-live-24h="${c.id}">${pct(c.change)}</td>
       <td>${compact(c.cap)}</td><td>${compact(c.volume)}</td>
       <td>${a?`<button class="alert-btn set" data-alert="${c.id}">🔔 ${a.direction==="above"?"উপরে":"নিচে"} ${money(a.target)}</button>`:`<button class="alert-btn" data-set="${c.id}">＋ Alert</button>`}</td>
       <td><button class="details-btn" data-details="${c.id}">History ↗</button></td>
@@ -993,7 +1143,7 @@ function render(){
    mobile.innerHTML=rows.map(c=>{
      const a=alerts[c.id],changeClass=c.change>=0?"pos":"neg";
      return `<div class="card">
-      <div class="cardtop"><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div><div style="text-align:right"><div class="price">${money(c.price)}</div><div class="${changeClass}">${pct(c.change)}</div></div></div>
+      <div class="cardtop"><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div><div style="text-align:right"><div class="price"><span class="live-price" data-live-price="${c.id}">${money(c.price)}</span></div><div class="${changeClass}" data-live-24h="${c.id}">${pct(c.change)}</div>${tickMoveMarkup(c)}</div></div>
       <div class="mobile-thesis">${c.thesis||"প্রজেক্টের ব্যবহার ও বাজার পর্যবেক্ষণ"}<small>Risk: ${c.risk||"উচ্চ অস্থিরতা"}</small></div>
       <div class="cardgrid"><div><div class="k">Market Cap</div><div class="v">${compact(c.cap)}</div></div><div><div class="k">Volume 24h</div><div class="v">${compact(c.volume)}</div></div><div><div class="k">২৪ ঘণ্টা</div><div class="v ${changeClass}">${pct(c.change)}</div></div></div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">
@@ -1036,7 +1186,7 @@ async function loadMarket(){
      const price=Number(q.price);
      return {
        ...c,rank:Number(x.rank)||null,
-       price:Number.isFinite(price)?price:null,
+       price:liveCoinIds.has(c.id)&&Number.isFinite(lastPrices[c.id])?lastPrices[c.id]:(Number.isFinite(price)?price:null),
        ath:q.ath_price==null?null:Number(q.ath_price),
        athDate:q.ath_date||"",
        atl:null,atlDate:"",
@@ -1069,7 +1219,7 @@ async function loadMarket(){
  }catch(err){
    document.getElementById("status").textContent="৫০টি কয়েনের নাম দেখানো হচ্ছে, কিন্তু দাম লোড হয়নি: "+(err.name==="AbortError"?"অনুরোধের সময় শেষ হয়েছে":err.message)+" · ইন্টারনেট পরীক্ষা করে Refresh দিন।";
    showToast("দামের ডেটা পাওয়া যায়নি। পরে আবার চেষ্টা করুন।");
- }finally{clearTimeout(timeout);btn.disabled=false}
+ }finally{clearTimeout(timeout);btn.disabled=false;if(!liveTickerStarted)startLiveTicker()}
 }
 function formatDate(value){
  if(!value)return "তারিখ পাওয়া যায়নি";
