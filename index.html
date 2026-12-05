@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Crypto 20 Watch">
+<meta name="apple-mobile-web-app-title" content="Crypto 50 Watch">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <style>
 :root{--bg:#080e19;--panel:#101a2a;--panel2:#142238;--line:#26364d;--text:#edf4ff;--muted:#91a3bb;--green:#35d49a;--red:#ff6b78;--blue:#68a8ff;--gold:#f6c96a}
@@ -83,7 +83,7 @@ tbody tr:last-child td{border-bottom:0}
 @media(max-width:800px){.wrap{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.table-wrap{display:none}.mobile-list{display:block}header{align-items:flex-start}.actions .btn{padding:9px 10px;font-size:12px}}
 @media(max-width:430px){h1{font-size:18px}.logo{width:40px;height:40px}.stats{gap:8px}.stat{padding:12px}.stat .value{font-size:18px}.cardgrid{gap:5px}.cardgrid .v{font-size:12px}}
 
-/* Premium Crypto 20 Watch refresh */
+/* Premium Crypto 50 Watch refresh */
 :root{--bg:#070d17;--panel:#0d1928;--panel2:#122238;--line:#20364b;--text:#f2f7ff;--muted:#91a7bc;--green:#37e0a3;--red:#ff7184;--blue:#66c7ff;--gold:#ffd477;--accent:#19d6ad}
 html{scroll-behavior:smooth}
 body{background:radial-gradient(ellipse at 8% -8%,rgba(27,126,173,.25),transparent 35%),radial-gradient(ellipse at 95% 5%,rgba(17,181,133,.13),transparent 28%),linear-gradient(180deg,#08111e 0%,#060b13 100%);background-attachment:fixed;color:var(--text)}
@@ -458,7 +458,7 @@ async function loadMarket(){
    if(live.length===0)document.getElementById("status").textContent+=" · নামের তালিকা দেখা যাচ্ছে, কিন্তু API থেকে দাম পাওয়া যায়নি।";
    checkAlerts();render();
  }catch(err){
-   document.getElementById("status").textContent="২০টি কয়েনের নাম দেখানো হচ্ছে, কিন্তু দাম লোড হয়নি: "+(err.name==="AbortError"?"অনুরোধের সময় শেষ হয়েছে":err.message)+" · ইন্টারনেট পরীক্ষা করে Refresh দিন।";
+   document.getElementById("status").textContent="৫০টি কয়েনের নাম দেখানো হচ্ছে, কিন্তু দাম লোড হয়নি: "+(err.name==="AbortError"?"অনুরোধের সময় শেষ হয়েছে":err.message)+" · ইন্টারনেট পরীক্ষা করে Refresh দিন।";
    showToast("দামের ডেটা পাওয়া যায়নি। পরে আবার চেষ্টা করুন।");
  }finally{clearTimeout(timeout);btn.disabled=false}
 }
