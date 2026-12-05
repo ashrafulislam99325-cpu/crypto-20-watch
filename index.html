@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Crypto 20 Watch">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{--bg:#080e19;--panel:#101a2a;--panel2:#142238;--line:#26364d;--text:#edf4ff;--muted:#91a3bb;--green:#35d49a;--red:#ff6b78;--blue:#68a8ff;--gold:#f6c96a}
 *{box-sizing:border-box}
@@ -80,6 +80,89 @@ tbody tr:last-child td{border-bottom:0}
 .toast.show{display:block}
 @media(max-width:800px){.wrap{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.table-wrap{display:none}.mobile-list{display:block}header{align-items:flex-start}.actions .btn{padding:9px 10px;font-size:12px}}
 @media(max-width:430px){h1{font-size:18px}.logo{width:40px;height:40px}.stats{gap:8px}.stat{padding:12px}.stat .value{font-size:18px}.cardgrid{gap:5px}.cardgrid .v{font-size:12px}}
+
+/* Premium Crypto 20 Watch refresh */
+:root{--bg:#070d17;--panel:#0d1928;--panel2:#122238;--line:#20364b;--text:#f2f7ff;--muted:#91a7bc;--green:#37e0a3;--red:#ff7184;--blue:#66c7ff;--gold:#ffd477;--accent:#19d6ad}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 8% -8%,rgba(27,126,173,.25),transparent 35%),radial-gradient(ellipse at 95% 5%,rgba(17,181,133,.13),transparent 28%),linear-gradient(180deg,#08111e 0%,#060b13 100%);background-attachment:fixed;color:var(--text)}
+.wrap{max-width:1320px;padding:24px 26px 34px}
+header{position:relative;isolation:isolate;padding:16px 18px;margin:0 0 22px;border:1px solid rgba(115,165,198,.17);border-radius:20px;background:linear-gradient(115deg,rgba(16,34,53,.94),rgba(10,22,36,.86));box-shadow:0 14px 44px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(18px)}
+header:after{content:"";position:absolute;z-index:-1;left:18px;right:18px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(41,222,181,.6),rgba(83,169,255,.4),transparent)}
+.brand{gap:14px}
+.logo{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#8fffe0 0%,#25d6b0 45%,#1598c8 100%);color:#06131b;font-size:25px;box-shadow:0 0 0 5px rgba(31,207,177,.08),0 9px 28px rgba(22,201,171,.22)}
+h1{font-size:23px;font-weight:800;letter-spacing:-.45px}
+.sub{font-size:11px;letter-spacing:.35px;color:#9bb5c9}
+.actions{gap:9px}
+.btn{border:1px solid rgba(129,169,201,.2);background:rgba(22,42,62,.88);padding:10px 14px;border-radius:12px;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.btn:hover{border-color:rgba(71,221,190,.65);background:#18354b;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(110deg,#13a989,#148fc4);border:1px solid rgba(115,255,220,.3);box-shadow:0 7px 22px rgba(12,174,151,.18)}
+.stats{gap:14px;margin:20px 0 22px}
+.stat{position:relative;overflow:hidden;min-height:112px;padding:17px 18px;border:1px solid rgba(122,164,196,.17);border-radius:17px;background:linear-gradient(145deg,rgba(17,37,57,.96),rgba(10,23,38,.96));box-shadow:0 10px 28px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.025);transition:transform .2s ease,border-color .2s ease}
+.stat:hover{transform:translateY(-2px);border-color:rgba(64,206,183,.35)}
+.stat:after{content:"";position:absolute;right:-22px;top:-36px;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle,rgba(37,209,174,.13),transparent 70%);pointer-events:none}
+.stat .label{font-size:11px;letter-spacing:.55px;text-transform:uppercase;color:#9bb2c6}
+.stat .value{font-size:23px;font-weight:800;letter-spacing:-.4px;margin-top:7px;font-variant-numeric:tabular-nums}
+.stat .hint{font-size:11px;color:#7893aa;margin-top:4px}
+.toolbar{gap:11px;margin:20px 0 12px}
+.search{max-width:420px;padding:12px 15px;border:1px solid rgba(126,165,197,.2);border-radius:12px;background:rgba(12,27,43,.9);color:var(--text);transition:border-color .18s ease,box-shadow .18s ease}
+.search:focus,.field input:focus,.field select:focus{border-color:#2bcba9;box-shadow:0 0 0 3px rgba(43,203,169,.1)}
+.filter{padding:9px 13px;border-radius:11px;border:1px solid rgba(126,165,197,.16);background:rgba(13,29,46,.7);color:#9bb0c3;transition:all .18s ease}
+.filter:hover{border-color:rgba(51,212,174,.5);color:#d9fff5}
+.filter.active{background:linear-gradient(120deg,rgba(17,147,128,.25),rgba(24,117,162,.2));color:#dffff7;border-color:rgba(48,219,179,.48);box-shadow:inset 0 0 16px rgba(37,205,168,.06)}
+.sort{padding:10px 12px;border-radius:11px;border:1px solid rgba(126,165,197,.2);background:#0d1b2b;color:#dcecff}
+.status{color:#90a9bd;font-size:11px;letter-spacing:.15px;margin:8px 2px 13px}
+.table-wrap{border:1px solid rgba(119,164,196,.18);border-radius:18px;background:rgba(9,21,35,.9);box-shadow:0 18px 50px rgba(0,0,0,.2)}
+thead{background:linear-gradient(90deg,#132b41,#102337);color:#a9c1d5}
+th{font-size:10px;letter-spacing:.7px;text-transform:uppercase;padding:15px 13px}
+td{padding:14px 13px;border-bottom:1px solid rgba(115,154,185,.12)}
+tbody tr{transition:background .16s ease}
+tbody tr:hover{background:rgba(30,81,99,.22)}
+.coin{gap:11px}
+.coin-icon{width:36px;height:36px;border:1px solid rgba(123,177,209,.18);background:linear-gradient(145deg,#1b3850,#10253a);color:#c7f6eb;font-size:10px;box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.coin-name{font-size:13px;font-weight:750}
+.symbol{font-size:10px;letter-spacing:.4px}
+.price{font-size:13px;font-weight:800}
+.pos,.neg{font-size:12px}
+.alert-btn{border:1px solid rgba(61,175,221,.32);background:rgba(20,67,91,.3);color:#a9e8ff;border-radius:10px;padding:8px 11px;transition:all .18s ease}
+.alert-btn:hover{border-color:#36d4b2;background:rgba(22,111,97,.28)}
+.alert-btn.set{border-color:rgba(53,214,160,.35);background:rgba(19,103,77,.23);color:#9affd5}
+.card{border:1px solid rgba(119,164,196,.18);border-radius:16px;background:linear-gradient(145deg,rgba(16,35,54,.98),rgba(9,22,36,.98));box-shadow:0 9px 25px rgba(0,0,0,.14)}
+.cardgrid{padding-top:11px;border-top:1px solid rgba(115,154,185,.12)}
+.cardgrid .k{letter-spacing:.45px;text-transform:uppercase}
+.alert-strip{border:1px solid rgba(240,188,88,.4);background:linear-gradient(100deg,rgba(92,62,20,.48),rgba(60,44,22,.36));border-radius:13px;color:#ffe4a8}
+.footer{margin:20px 2px 0;padding:15px 3px 0;border-top:1px solid rgba(115,154,185,.12);color:#8199ad;font-size:10px}
+.footer a{color:#69d8c0;text-decoration:none}
+.footer a:hover{text-decoration:underline}
+.modal-backdrop{backdrop-filter:blur(8px)}
+.modal{background:linear-gradient(145deg,#14283d,#0b1828);border:1px solid rgba(110,179,198,.32);border-radius:19px}
+.modal h2{letter-spacing:-.3px}
+.field input,.field select{border-radius:11px}
+.toast{border-radius:13px;box-shadow:0 14px 38px rgba(0,0,0,.4)}
+.empty{color:#849db2}
+@media(max-width:800px){
+ .wrap{padding:12px 12px 26px}
+ header{padding:13px;border-radius:17px;gap:10px;flex-wrap:wrap}
+ header .actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ header .actions .btn{font-size:11px;padding:10px 6px}
+ .stats{gap:9px;margin:14px 0 18px}
+ .stat{min-height:102px;padding:13px;border-radius:14px}
+ .stat .value{font-size:20px}
+ .toolbar{align-items:stretch}
+ .search{max-width:none;min-width:100%;width:100%}
+ .filters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .filter{padding:9px 4px;font-size:11px}
+ .sort{width:100%}
+ .status{line-height:1.5}
+}
+@media(max-width:430px){
+ h1{font-size:18px}.sub{font-size:9px}.logo{width:42px;height:42px;border-radius:14px}
+ header .actions{grid-template-columns:1fr 1fr 1fr}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat .label{font-size:10px}.stat .value{font-size:18px}
+ .card{padding:12px}.cardgrid .k{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
