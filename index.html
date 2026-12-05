@@ -1211,62 +1211,166 @@ function render(){
  }else pagination.innerHTML="";
  updateAlertCount();
 }
-async function loadMarket(){
- const btn=document.getElementById("refreshBtn");btn.disabled=true;
- document.getElementById("status").textContent="CoinPaprika থেকে সর্বশেষ উপলভ্য ডেটা আনা হচ্ছে…";
+const MARKET_CACHE_KEY = "crypto50_market_snapshot_v1";
+async function fetchJsonWithTimeout(url,timeoutMs=15000){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),18000);
+ const timer=setTimeout(()=>controller.abort(),timeoutMs);
  try{
-   const response=await fetch(API,{cache:"no-store",signal:controller.signal});
-   if(!response.ok)throw new Error("API response "+response.status);
-   const all=await response.json();
-   const byId=new Map(all.map(x=>[x.id,x]));
-   const missing=[];
-   market=COINS.map(c=>{
-     const x=byId.get(c.id);
-
-     if(!x){
-       missing.push(c.symbol);
-       return {...c,rank:null,price:null,ath:null,athDate:"",atl:null,atlDate:"",change:null,cap:null,volume:null,updated:""};
-     }
-     const q=x.quotes?.USD||{};
-     const price=Number(q.price);
-     return {
-       ...c,rank:Number(x.rank)||null,
-       price:liveCoinIds.has(c.id)&&Number.isFinite(lastPrices[c.id])?lastPrices[c.id]:(Number.isFinite(price)?price:null),
-       ath:q.ath_price==null?null:Number(q.ath_price),
-       athDate:q.ath_date||"",
-       atl:null,atlDate:"",
-       change:q.percent_change_24h==null?null:Number(q.percent_change_24h),
-       cap:q.market_cap==null?null:Number(q.market_cap),
-       volume:q.volume_24h==null?null:Number(q.volume_24h),
-       updated:x.last_updated||""
-     };
-   });
-   const live=market.filter(c=>Number.isFinite(c.price));
-   const changes=live.filter(c=>Number.isFinite(c.change));
-   if(changes.length){
-     const gain=[...changes].sort((a,b)=>b.change-a.change)[0],loss=[...changes].sort((a,b)=>a.change-b.change)[0];
-     document.getElementById("topGainer").textContent=gain.symbol+" "+pct(gain.change);
-     document.getElementById("topGainerHint").textContent=gain.name;
-     document.getElementById("topLoser").textContent=loss.symbol+" "+pct(loss.change);
-     document.getElementById("topLoserHint").textContent=loss.name;
-   } else {
-     document.getElementById("topGainer").textContent="—";
-     document.getElementById("topGainerHint").textContent="দামের ডেটা পাওয়া যায়নি";
-     document.getElementById("topLoser").textContent="—";
-     document.getElementById("topLoserHint").textContent="দামের ডেটা পাওয়া যায়নি";
+  const response=await fetch(url,{cache:"no-store",signal:controller.signal,headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
+function saveMarketSnapshot(source){
+ const rows=market.map(c=>({
+  id:c.id,rank:c.rank,price:c.price,change:c.change,cap:c.cap,volume:c.volume,
+  updated:c.updated,ath:c.ath,athDate:c.athDate,atl:c.atl,atlDate:c.atlDate,
+  dataSource:c.dataSource||source
+ }));
+ saveStore(MARKET_CACHE_KEY,{savedAt:Date.now(),source,rows});
+}
+function restoreMarketSnapshot(){
+ const saved=readStore(MARKET_CACHE_KEY,null);
+ if(!saved||!Array.isArray(saved.rows)||!saved.rows.length)return false;
+ const byId=new Map(saved.rows.map(x=>[x.id,x]));
+ market=COINS.map(c=>{
+  const old=byId.get(c.id);
+  return old?{...c,...old,dataSource:"Cached"}:{...c,rank:null,price:null,change:null,cap:null,volume:null,updated:""};
+ });
+ const cached=market.filter(c=>c.dataSource==="Cached"&&Number.isFinite(c.price));
+ if(cached.length){
+  const gain=[...cached].sort((a,b)=>Number(b.change||0)-Number(a.change||0))[0];
+  const loss=[...cached].sort((a,b)=>Number(a.change||0)-Number(b.change||0))[0];
+  document.getElementById("topGainer").textContent=gain.symbol+" "+pct(gain.change);
+  document.getElementById("topGainerHint").textContent=gain.name+" · cached";
+  document.getElementById("topLoser").textContent=loss.symbol+" "+pct(loss.change);
+  document.getElementById("topLoserHint").textContent=loss.name+" · cached";
+  document.getElementById("status").textContent="শেষ সংরক্ষিত ডেটা দেখানো হচ্ছে · "+new Date(saved.savedAt).toLocaleString("bn-BD")+" · নতুন ডেটা আনার চেষ্টা চলছে…";
+ }
+ return cached.length>0;
+}
+function updateMarketSummary(source,warning=""){
+ const live=market.filter(c=>c.dataSource===source&&Number.isFinite(c.price));
+ const changes=live.filter(c=>Number.isFinite(c.change));
+ if(changes.length){
+  const gain=[...changes].sort((a,b)=>b.change-a.change)[0],loss=[...changes].sort((a,b)=>a.change-b.change)[0];
+  document.getElementById("topGainer").textContent=gain.symbol+" "+pct(gain.change);
+  document.getElementById("topGainerHint").textContent=gain.name;
+  document.getElementById("topLoser").textContent=loss.symbol+" "+pct(loss.change);
+  document.getElementById("topLoserHint").textContent=loss.name;
+ }else{
+  document.getElementById("topGainer").textContent="—";
+  document.getElementById("topGainerHint").textContent="দামের ডেটা পাওয়া যায়নি";
+  document.getElementById("topLoser").textContent="—";
+  document.getElementById("topLoserHint").textContent="দামের ডেটা পাওয়া যায়নি";
+ }
+ const times=live.map(c=>c.updated).filter(Boolean).sort();
+ const newest=times.length?new Date(times[times.length-1]).toLocaleString("bn-BD"):"সময় পাওয়া যায়নি";
+ document.getElementById("status").textContent="কয়েনের তালিকা: "+COINS.length+"/৫০ · "+source+" ডেটা: "+live.length+"/৫০ · সর্বশেষ আপডেট: "+newest+(warning?" · "+warning:"");
+ return live.length;
+}
+async function loadBinanceFallback(){
+ let info=null,lastError=null;
+ for(const host of ["https://data-api.binance.vision","https://api.binance.com"]){
+  try{info=await fetchJsonWithTimeout(host+"/api/v3/exchangeInfo",12000);break}catch(error){lastError=error}
+ }
+ if(!info||!Array.isArray(info.symbols))throw lastError||new Error("Binance exchange list unavailable");
+ const available=new Set(info.symbols.filter(x=>x.status==="TRADING"&&x.quoteAsset==="USDT"&&x.isSpotTradingAllowed!==false).map(x=>x.symbol));
+ const supported=COINS.filter(c=>available.has((c.symbol+"USDT").toUpperCase()));
+ if(!supported.length)throw new Error("এই তালিকার কোনো Binance USDT pair পাওয়া যায়নি");
+ const symbols=supported.map(c=>(c.symbol+"USDT").toUpperCase());
+ const query=encodeURIComponent(JSON.stringify(symbols));
+ let ticks=null;lastError=null;
+ for(const host of ["https://data-api.binance.vision","https://api.binance.com"]){
+  try{
+   ticks=await fetchJsonWithTimeout(host+"/api/v3/ticker/24hr?symbols="+query,15000);
+   if(!Array.isArray(ticks))throw new Error("Binance ticker response format অপ্রত্যাশিত");
+   break;
+  }catch(error){lastError=error;ticks=null}
+ }
+ if(!ticks)throw lastError||new Error("Binance ticker unavailable");
+ const tickMap=new Map(ticks.map(x=>[x.symbol,x]));
+ const saved=readStore(MARKET_CACHE_KEY,null);
+ const savedMap=new Map(Array.isArray(saved?.rows)?saved.rows.map(x=>[x.id,x]):[]);
+ let fresh=0;
+ market=COINS.map(c=>{
+  const t=tickMap.get((c.symbol+"USDT").toUpperCase());
+  const old=savedMap.get(c.id);
+  if(!t){
+   return old?{...c,...old,dataSource:"Cached"}:{...c,rank:null,price:null,change:null,cap:null,volume:null,updated:"",dataSource:"Unavailable"};
+  }
+  const p=Number(t.lastPrice),ch=Number(t.priceChangePercent),vol=Number(t.quoteVolume);
+  if(!Number.isFinite(p)||!Number.isFinite(ch))return old?{...c,...old,dataSource:"Cached"}:{...c,rank:null,price:null,change:null,cap:null,volume:null,updated:"",dataSource:"Unavailable"};
+  fresh++;
+  return {
+   ...c,rank:old?.rank??null,price:p,change:ch,cap:old?.cap??null,
+   volume:Number.isFinite(vol)?vol:(old?.volume??null),
+   updated:new Date(Number(t.closeTime)||Date.now()).toISOString(),
+   ath:old?.ath??null,athDate:old?.athDate||"",atl:old?.atl??null,atlDate:old?.atlDate||"",
+   dataSource:"Binance"
+  };
+ });
+ if(!fresh)throw new Error("Binance থেকেও কোনো price পাওয়া যায়নি");
+ saveMarketSnapshot("Binance");
+ const cachedCount=market.filter(c=>c.dataSource==="Cached"&&Number.isFinite(c.price)).length;
+ checkAlerts();render();
+ updateMarketSummary("Binance","CoinPaprika অনুপলভ্য · "+fresh+"টি Binance pair · "+cachedCount+"টি cached");
+ return fresh;
+}
+async function loadMarket(){
+ const btn=document.getElementById("refreshBtn");
+ if(btn)btn.disabled=true;
+ document.getElementById("status").textContent="CoinPaprika থেকে সর্বশেষ উপলভ্য ডেটা আনা হচ্ছে…";
+ let primaryError=null;
+ try{
+  const all=await fetchJsonWithTimeout(API,25000);
+  if(!Array.isArray(all))throw new Error("CoinPaprika API থেকে অপ্রত্যাশিত ডেটা এসেছে");
+  const byId=new Map(all.map(x=>[x.id,x]));
+  const missing=[];
+  market=COINS.map(c=>{
+   const x=byId.get(c.id);
+   if(!x){
+    missing.push(c.symbol);
+    return {...c,rank:null,price:null,ath:null,athDate:"",atl:null,atlDate:"",change:null,cap:null,volume:null,updated:"",dataSource:"Unavailable"};
    }
-   const times=live.map(c=>c.updated).filter(Boolean).sort();
-   const newest=times.length?new Date(times[times.length-1]).toLocaleString("bn-BD"):"সময় পাওয়া যায়নি";
-   document.getElementById("status").textContent=`কয়েনের তালিকা: ${COINS.length}/৫০ · লাইভ ডেটা: ${live.length}/৫০ · সর্বশেষ আপডেট: ${newest}`;
-   if(missing.length)document.getElementById("status").textContent+=` · ডেটা নেই: ${missing.join(", ")}`;
-   if(live.length===0)document.getElementById("status").textContent+=" · নামের তালিকা দেখা যাচ্ছে, কিন্তু API থেকে দাম পাওয়া যায়নি।";
-   checkAlerts();render();
+   const q=x.quotes?.USD||{};
+   const p=q.price==null?NaN:Number(q.price);
+   return {
+    ...c,rank:Number(x.rank)||null,
+    price:liveCoinIds.has(c.id)&&Number.isFinite(lastPrices[c.id])?lastPrices[c.id]:(Number.isFinite(p)?p:null),
+    ath:q.ath_price==null?null:Number(q.ath_price),athDate:q.ath_date||"",
+    atl:null,atlDate:"",
+    change:q.percent_change_24h==null?null:Number(q.percent_change_24h),
+    cap:q.market_cap==null?null:Number(q.market_cap),
+    volume:q.volume_24h==null?null:Number(q.volume_24h),
+    updated:x.last_updated||"",dataSource:"CoinPaprika"
+   };
+  });
+  const count=market.filter(c=>c.dataSource==="CoinPaprika"&&Number.isFinite(c.price)).length;
+  if(!count)throw new Error("CoinPaprika response এসেছে, কিন্তু নির্বাচিত কয়েনগুলোর price মেলেনি");
+  saveMarketSnapshot("CoinPaprika");
+  checkAlerts();render();
+  updateMarketSummary("CoinPaprika",missing.length?"ডেটা নেই: "+missing.join(", "):"");
  }catch(err){
-   document.getElementById("status").textContent="৫০টি কয়েনের নাম দেখানো হচ্ছে, কিন্তু দাম লোড হয়নি: "+(err.name==="AbortError"?"অনুরোধের সময় শেষ হয়েছে":err.message)+" · ইন্টারনেট পরীক্ষা করে Refresh দিন।";
-   showToast("দামের ডেটা পাওয়া যায়নি। পরে আবার চেষ্টা করুন।");
- }finally{clearTimeout(timeout);btn.disabled=false;if(!liveTickerStarted)startLiveTicker()}
+  primaryError=err;
+  try{
+   const fresh=await loadBinanceFallback();
+   showToast("CoinPaprika পাওয়া যায়নি; Binance-এর "+fresh+"টি pair থেকে দাম দেখানো হচ্ছে।");
+  }catch(fallbackError){
+   const restored=restoreMarketSnapshot();
+   if(restored){
+    render();
+    document.getElementById("status").textContent+=" · Live API ব্যর্থ: "+(primaryError.message||"network error")+" · Cached data দেখানো হচ্ছে";
+    showToast("Live data পাওয়া যায়নি। শেষ সংরক্ষিত ডেটা দেখানো হচ্ছে।");
+   }else{
+    document.getElementById("status").textContent="দামের ডেটা লোড হয়নি · CoinPaprika: "+(primaryError.message||"network error")+" · Binance fallback: "+(fallbackError.message||"unavailable")+" · ইন্টারনেট পরীক্ষা করে আবার Refresh দিন।";
+    showToast("দামের ডেটা পাওয়া যায়নি। নেটওয়ার্ক/API সংযোগ পরীক্ষা করুন।");
+   }
+  }
+ }finally{
+  if(btn)btn.disabled=false;
+  if(!liveTickerStarted)startLiveTicker();
+ }
 }
 function formatDate(value){
  if(!value)return "তারিখ পাওয়া যায়নি";
@@ -1461,6 +1565,7 @@ document.getElementById("notifyBtn").addEventListener("click",async()=>{
 });
 document.getElementById("totalCoins").textContent=COINS.length.toLocaleString("bn-BD");
 showPage("overview");
+restoreMarketSnapshot();
 document.getElementById("status").textContent="৫০টি কয়েনের তালিকা প্রস্তুত। এখন দামের তথ্য আনা হচ্ছে…";
 render();
 loadMarket();
