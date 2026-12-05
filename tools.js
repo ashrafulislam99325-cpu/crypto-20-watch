@@ -152,34 +152,36 @@ function portfolioState(){
  return state;
 }
 function portfolioTotals(){
- const state=portfolioState();let cost=0,value=0,realized=0,open=0;
+ const state=portfolioState();let cost=0,value=0,realized=0,open=0,missingPriceCount=0;
  const positions=Object.entries(state).map(([id,s])=>{
-  const c=byId(id),current=Number(c&&c.price);
-  const marketValue=s.qty*(Number.isFinite(current)?current:0);
-  const pnl=marketValue-s.cost;
-  cost+=s.cost;value+=marketValue;realized+=s.realized;
+  const c=byId(id),rawPrice=c&&c.price,current=rawPrice==null?NaN:Number(rawPrice);
+  const hasPrice=Number.isFinite(current)&&current>0;
+  const marketValue=hasPrice?s.qty*current:null;
+  const pnl=hasPrice?marketValue-s.cost:null;
+  if(hasPrice){cost+=s.cost;value+=marketValue}else if(s.qty>0)missingPriceCount++;
+  realized+=s.realized;
   if(s.qty>0)open++;
-  return {id,coin:c,qty:s.qty,cost:s.cost,value:marketValue,pnl,realized:s.realized,avg:s.qty?s.cost/s.qty:0};
+  return {id,coin:c,qty:s.qty,cost:s.cost,value:marketValue,pnl,realized:s.realized,avg:s.qty?s.cost/s.qty:0,hasPrice};
  }).filter(p=>p.qty>0||p.realized!==0);
- return {positions,cost,value,realized,open,unrealized:value-cost,totalPnl:value-cost+realized};
+ return {positions,cost,value,realized,open,missingPriceCount,unrealized:value-cost,totalPnl:value-cost+realized};
 }
 function renderPortfolio(){
  const host=$("#portfolioContent");if(!host)return;
  const options=toolCoinSelect("tradeCoin",false);
  const totals=portfolioTotals();
- host.innerHTML='<div class="trade-form"><div class="tool-field"><label>Coin</label>'+options+'</div><div class="tool-field"><label>Transaction</label><select class="tool-select" id="tradeSide"><option value="buy">Paper Buy</option><option value="sell">Paper Sell</option></select></div><div class="tool-field"><label>Quantity</label><input class="tool-input" id="tradeQty" type="number" min="0" step="any" placeholder="0.00"></div><div class="tool-field"><label>Execution Price (USD)</label><input class="tool-input" id="tradePrice" type="number" min="0" step="any" placeholder="0.00"></div><div class="tool-field full"><button class="tool-btn" id="saveTrade">＋ Save paper transaction</button></div></div><p class="tool-help" style="margin-top:10px">এটি সম্পূর্ণ simulated portfolio; কোনো exchange বা wallet-এর সঙ্গে সংযুক্ত নয়। Sell quantity বর্তমান paper holding-এর বেশি হতে পারবে না।</p><div class="portfolio-summary"><div class="tool-card"><div class="k">Current Value</div><div class="v">'+money(totals.value)+'</div></div><div class="tool-card"><div class="k">Open Cost Basis</div><div class="v">'+money(totals.cost)+'</div></div><div class="tool-card"><div class="k">Unrealized P/L</div><div class="v '+(totals.unrealized>=0?"pos":"neg")+'">'+money(totals.unrealized)+'</div></div><div class="tool-card"><div class="k">Realized P/L</div><div class="v '+(totals.realized>=0?"pos":"neg")+'">'+money(totals.realized)+'</div></div></div>';
+ host.innerHTML='<div class="trade-form"><div class="tool-field"><label>Coin</label>'+options+'</div><div class="tool-field"><label>Transaction</label><select class="tool-select" id="tradeSide"><option value="buy">Paper Buy</option><option value="sell">Paper Sell</option></select></div><div class="tool-field"><label>Quantity</label><input class="tool-input" id="tradeQty" type="number" min="0" step="any" placeholder="0.00"></div><div class="tool-field"><label>Execution Price (USD)</label><input class="tool-input" id="tradePrice" type="number" min="0" step="any" placeholder="0.00"></div><div class="tool-field full"><button class="tool-btn" id="saveTrade">＋ Save paper transaction</button></div></div><p class="tool-help" style="margin-top:10px">এটি সম্পূর্ণ simulated portfolio; কোনো exchange বা wallet-এর সঙ্গে সংযুক্ত নয়। Sell quantity বর্তমান paper holding-এর বেশি হতে পারবে না।</p><div class="portfolio-summary"><div class="tool-card"><div class="k">Current Value</div><div class="v">'+money(totals.value)+'</div></div><div class="tool-card"><div class="k">Priced Cost Basis</div><div class="v">'+money(totals.cost)+'</div></div><div class="tool-card"><div class="k">Unrealized P/L</div><div class="v '+(totals.unrealized>=0?"pos":"neg")+'">'+money(totals.unrealized)+'</div></div><div class="tool-card"><div class="k">Realized P/L</div><div class="v '+(totals.realized>=0?"pos":"neg")+'">'+money(totals.realized)+'</div></div></div>';
  if(!totals.positions.length){host.insertAdjacentHTML("beforeend",empty("Paper Portfolio-তে কোনো transaction নেই।"));return}
- host.insertAdjacentHTML("beforeend",'<div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Coin</th><th>Quantity</th><th>Avg Cost</th><th>Current</th><th>Value</th><th>Unrealized P/L</th><th>Action</th></tr></thead><tbody>'+totals.positions.map(p=>'<tr><td>'+esc(p.coin?p.coin.symbol:p.id)+'</td><td>'+p.qty.toLocaleString("en-US",{maximumFractionDigits:8})+'</td><td>'+money(p.avg)+'</td><td data-tool-price="'+esc(p.id)+'">'+price(p.coin)+'</td><td>'+money(p.value)+'</td><td class="'+(p.pnl>=0?"pos":"neg")+'">'+money(p.pnl)+'</td><td><button class="tool-btn danger" data-delete-trade="'+esc(p.id)+'">Clear coin</button></td></tr>').join("")+'</tbody></table></div><div class="tool-help" style="margin-top:9px">P/L হিসাব average-cost পদ্ধতিতে করা হয়েছে; fees, taxes ও slippage অন্তর্ভুক্ত নয়।</div>');
+ host.insertAdjacentHTML("beforeend",'<div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Coin</th><th>Quantity</th><th>Avg Cost</th><th>Current</th><th>Value</th><th>Unrealized P/L</th><th>Action</th></tr></thead><tbody>'+totals.positions.map(p=>'<tr><td>'+esc(p.coin?p.coin.symbol:p.id)+'</td><td>'+p.qty.toLocaleString("en-US",{maximumFractionDigits:8})+'</td><td>'+money(p.avg)+'</td><td data-tool-price="'+esc(p.id)+'">'+price(p.coin)+'</td><td>'+money(p.value)+'</td><td class="'+(p.pnl==null?"muted":p.pnl>=0?"pos":"neg")+'">'+money(p.pnl)+'</td><td><button class="tool-btn danger" data-delete-trade="'+esc(p.id)+'">Clear coin</button></td></tr>').join("")+'</tbody></table></div><div class="tool-help" style="margin-top:9px">P/L হিসাব average-cost পদ্ধতিতে করা হয়েছে; fees, taxes ও slippage অন্তর্ভুক্ত নয়।</div>');
 }
 function renderAnalytics(){
  const host=$("#analyticsContent");if(!host)return;
  const t=portfolioTotals(),roi=t.cost>0?t.unrealized/t.cost*100:0;
  const sorted=[...t.positions].sort((a,b)=>b.pnl-a.pnl);
- const max=Math.max(1,...t.positions.map(p=>Math.abs(p.pnl)));
+ const max=Math.max(1,...t.positions.map(p=>Math.abs(p.pnl||0)));
  host.innerHTML='<div class="tool-grid"><div class="tool-card"><div class="k">Portfolio Value</div><div class="v">'+money(t.value)+'</div><div class="hint">'+t.open+' open positions</div></div><div class="tool-card"><div class="k">Unrealized Return</div><div class="v '+(roi>=0?"pos":"neg")+'">'+roi.toFixed(2)+'%</div><div class="hint">Open cost basis-এর তুলনায়</div></div><div class="tool-card"><div class="k">Realized P/L</div><div class="v '+(t.realized>=0?"pos":"neg")+'">'+money(t.realized)+'</div><div class="hint">Completed paper sells</div></div></div><h3 style="margin-top:16px">Position Performance</h3>';
  if(!sorted.length){host.insertAdjacentHTML("beforeend",empty("Analytics দেখতে আগে Paper Portfolio-তে transaction যোগ করুন।"));return}
  host.insertAdjacentHTML("beforeend",'<div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Coin</th><th>Value</th><th>Unrealized P/L</th><th>Portfolio Weight</th></tr></thead><tbody>'+sorted.map(p=>{
-  const weight=t.value>0?p.value/t.value*100:0;
+  const weight=t.value>0?(p.value||0)/t.value*100:0;
   return '<tr><td>'+esc(p.coin?p.coin.symbol:p.id)+'</td><td>'+money(p.value)+'</td><td class="'+(p.pnl>=0?"pos":"neg")+'">'+money(p.pnl)+'</td><td>'+weight.toFixed(1)+'%<div class="portfolio-bar"><span style="width:'+Math.min(100,weight)+'%"></span></div></td></tr>';
  }).join("")+'</tbody></table></div><div class="tool-disclaimer">এটি paper portfolio-র হিসাব, বাস্তব রিটার্ন নয়। মূল্য-ডেটা API থেকে পাওয়া সর্বশেষ উপলভ্য দামের ওপর নির্ভরশীল।</div>');
 }
