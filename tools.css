@@ -1,0 +1,58 @@
+
+/* Crypto 50 Watch — Pro Tools */
+.tools-hero{padding:18px 19px;margin:12px 0 14px;border:1px solid rgba(83,208,184,.2);border-radius:18px;background:linear-gradient(120deg,rgba(15,44,58,.96),rgba(10,22,37,.96))}
+.tools-hero h2{font-size:21px;margin:5px 0}.tools-hero p{font-size:11px;color:#9bb3c6;margin:0;line-height:1.55}
+.tool-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 12px;margin:0 0 12px;scrollbar-width:none}
+.tool-tabs::-webkit-scrollbar{display:none}
+.tool-tab{flex:0 0 auto;border:1px solid rgba(126,165,197,.18);border-radius:10px;background:#0d1d2d;color:#9eb5c8;padding:9px 12px;font-size:11px;font-weight:750;cursor:pointer}
+.tool-tab.active{border-color:rgba(52,221,180,.48);background:linear-gradient(120deg,rgba(17,147,128,.28),rgba(24,117,162,.2));color:#e4fff7}
+.tool-pane[hidden]{display:none!important}
+.tool-pane{padding:15px;border:1px solid rgba(126,165,197,.16);border-radius:16px;background:linear-gradient(145deg,rgba(13,29,46,.96),rgba(8,19,32,.97));min-height:230px}
+.tool-pane h3{font-size:15px;margin:0 0 5px}.tool-help{font-size:10px;color:#8ea8bd;line-height:1.6;margin:0 0 13px}
+.tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tool-card{padding:13px;border:1px solid rgba(126,165,197,.15);border-radius:13px;background:rgba(19,39,58,.66);min-width:0}
+.tool-card .k{font-size:9px;color:#91a9bd;letter-spacing:.5px;text-transform:uppercase}
+.tool-card .v{font-size:19px;font-weight:850;margin-top:5px;overflow-wrap:anywhere}
+.tool-card .hint{font-size:9px;color:#849db2;margin-top:4px;line-height:1.45}
+.tool-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.tool-select,.tool-input,.tool-textarea{background:#091624;color:#e8f4ff;border:1px solid rgba(126,165,197,.24);border-radius:10px;padding:10px 11px;font:inherit;font-size:11px;min-width:0;max-width:100%}
+.tool-select{min-width:155px}.tool-input{width:100%}.tool-textarea{width:100%;min-height:70px;resize:vertical}
+.tool-btn{border:1px solid rgba(70,210,180,.3);background:rgba(17,112,93,.2);color:#b5f9e5;border-radius:10px;padding:9px 12px;font-size:10px;font-weight:800;cursor:pointer}
+.tool-btn:hover{border-color:#55e2c0;background:rgba(17,145,116,.3)}
+.tool-btn.secondary{border-color:rgba(126,165,197,.2);background:#14283b;color:#c5d8e8}
+.tool-btn.danger{border-color:rgba(255,113,132,.3);background:rgba(113,34,49,.18);color:#ffb2bd}
+.tool-table-wrap{overflow:auto;border:1px solid rgba(126,165,197,.14);border-radius:12px;margin-top:10px}
+.tool-table{width:100%;border-collapse:collapse;min-width:540px;font-size:10px}
+.tool-table th,.tool-table td{padding:10px 9px;border-bottom:1px solid rgba(126,165,197,.12);text-align:left;white-space:nowrap}
+.tool-table th{color:#9eb7ca;background:#13283d;font-size:9px;letter-spacing:.4px}
+.tool-table tr:last-child td{border-bottom:0}
+.tool-empty{padding:25px;text-align:center;color:#849db2;font-size:11px;border:1px dashed rgba(126,165,197,.2);border-radius:12px}
+.tool-coin{display:flex;align-items:center;gap:8px;font-weight:750}
+.tool-coin .coin-icon{width:28px;height:28px;flex-basis:28px}
+.fav-btn{border:1px solid rgba(245,203,112,.3);background:rgba(99,74,26,.16);color:#ffdc91;border-radius:8px;padding:6px 8px;font-size:10px;cursor:pointer;white-space:nowrap}
+.fav-btn.active{background:rgba(124,91,25,.3);color:#ffe9ae}
+.compare-picks{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+.compare-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(77,208,178,.25);background:rgba(19,99,83,.16);border-radius:20px;padding:6px 9px;font-size:10px;color:#d5fff3}
+.compare-chip button{border:0;background:none;color:#ffb1b9;cursor:pointer;font-size:13px;padding:0}
+.heatmap-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.heat-tile{min-height:76px;padding:9px;border-radius:11px;border:1px solid rgba(255,255,255,.09);color:#fff;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.heat-tile b{font-size:12px}.heat-tile span{font-size:10px;font-weight:800}.heat-tile small{font-size:8px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heat-tile.gain{background:linear-gradient(145deg,rgba(15,135,94,var(--heat)),rgba(11,65,55,.9))}
+.heat-tile.loss{background:linear-gradient(145deg,rgba(170,47,70,var(--heat)),rgba(79,28,45,.92))}
+.heat-tile.flat{background:linear-gradient(145deg,#263c50,#142638)}
+.unlock-form,.trade-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:end}
+.tool-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.tool-field label{font-size:9px;color:#9bb2c6}
+.tool-field.full{grid-column:1/-1}
+.news-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.news-card{padding:12px;border:1px solid rgba(126,165,197,.15);border-radius:12px;background:rgba(18,38,57,.7)}
+.news-card a{color:#d9f4ff;text-decoration:none;font-size:11px;font-weight:750;line-height:1.5}
+.news-card a:hover{color:#6ce5c7}
+.news-card small{display:block;color:#829bb0;font-size:9px;margin-top:7px}
+.portfolio-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.portfolio-bar{height:9px;border-radius:20px;background:#20354a;overflow:hidden;margin:7px 0}
+.portfolio-bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#1dbb96,#55b9ed)}
+.backup-drop{border:1px dashed rgba(111,180,206,.3);border-radius:13px;padding:18px;text-align:center;color:#a6bdcf;font-size:11px}
+.tool-disclaimer{margin-top:12px;padding:10px 12px;border:1px solid rgba(237,190,105,.18);border-radius:11px;background:rgba(77,55,22,.14);font-size:9px;color:#b7a57f;line-height:1.6}
+@media(max-width:800px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heatmap-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.news-list{grid-template-columns:1fr}.unlock-form,.trade-form{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-pane{padding:12px}}
+@media(max-width:430px){.tool-grid{gap:7px}.tool-card{padding:10px}.tool-card .v{font-size:16px}.heatmap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-select{width:100%;min-width:0}.tool-actions>.tool-select{flex:1}.unlock-form,.trade-form{grid-template-columns:1fr 1fr}.tool-hero h2{font-size:18px}}
