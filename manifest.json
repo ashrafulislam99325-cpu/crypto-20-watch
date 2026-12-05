@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "/crypto-20-watch/",
   "name": "Crypto 20 Watch — Price Tracker & Alerts",
   "short_name": "Crypto 20",
   "description": "Track 20 cryptocurrencies and set price alerts.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/crypto-20-watch/",
+  "scope": "/crypto-20-watch/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#080e19",
@@ -15,22 +15,27 @@
   ],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/crypto-20-watch/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/crypto-20-watch/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512-maskable.png",
+      "src": "/crypto-20-watch/icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false
 }
