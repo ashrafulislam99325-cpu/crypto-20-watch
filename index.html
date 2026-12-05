@@ -991,6 +991,10 @@ let liveWsHostIndex = 0;
 let livePairToCoinId = {};
 let liveCoinIds = new Set();
 let liveReconnectTimer = null;
+let livePollingTimer = null;
+let liveWatchdogTimer = null;
+let livePollingBusy = false;
+let liveLastMessageAt = 0;
 let firstLoad = true;
 
 function readStore(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch(e){return fallback}}
@@ -1065,6 +1069,7 @@ function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume){
  lastPrices[coin.id]=price;
  lastTickChanges[coin.id]={delta,pct:movePct,direction,at:Date.now()};
  coin.price=price;
+ coin.dataSource="Binance";
  if(Number.isFinite(change24h))coin.change=change24h;
  if(Number.isFinite(absolute24h))coin.change24hAbsolute=absolute24h;
  if(Number.isFinite(quoteVolume))coin.volume=quoteVolume;
@@ -1089,6 +1094,7 @@ function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume){
  if(currentPage==="detail"&&currentCoinId===coin.id&&detailPrice)detailPrice.textContent=money(price);
  const updated=document.getElementById("liveFeedUpdated");
  if(updated)updated.textContent="শেষ টিক: "+new Date().toLocaleTimeString("bn-BD");
+ refreshTopMovers();
  checkAlerts();
 }
 const LIVE_WS_HOSTS=[
@@ -1120,40 +1126,125 @@ async function startLiveTicker(){
    render();
    setLiveFeedStatus("Binance Spot · "+supported.length+"/50 live pairs · বাকিগুলো market snapshot","connecting");
    connectLiveSocket(streams);
+   startLiveWatchdog();
  }catch(error){
-   setLiveFeedStatus("Exchange live feed পাওয়া যায়নি · Market snapshot fallback চলছে","stale");
+   liveTickerStarted=false;
+   setLiveFeedStatus("Exchange live feed পাওয়া যায়নি · আবার চেষ্টা করা হবে","stale");
    console.warn("Live ticker unavailable:",error);
+   setTimeout(()=>{if(!liveTickerStarted)startLiveTicker()},15000);
  }
+}
+function refreshTopMovers(){
+ const rows=market.filter(c=>Number.isFinite(c.change)&&Number.isFinite(c.price));
+ if(!rows.length)return;
+ const gain=[...rows].sort((a,b)=>b.change-a.change)[0];
+ const loss=[...rows].sort((a,b)=>a.change-b.change)[0];
+ document.getElementById("topGainer").textContent=gain.symbol+" "+pct(gain.change);
+ document.getElementById("topGainerHint").textContent=gain.name;
+ document.getElementById("topLoser").textContent=loss.symbol+" "+pct(loss.change);
+ document.getElementById("topLoserHint").textContent=loss.name;
+}
+async function pollLivePrices(){
+ if(livePollingBusy||!Object.keys(livePairToCoinId).length)return;
+ livePollingBusy=true;
+ try{
+  const symbols=Object.keys(livePairToCoinId);
+  const query=encodeURIComponent(JSON.stringify(symbols));
+  let ticks=null,lastError=null;
+  for(const host of ["https://data-api.binance.vision","https://api.binance.com"]){
+   try{
+    ticks=await fetchJsonWithTimeout(host+"/api/v3/ticker/24hr?symbols="+query,12000);
+    if(!Array.isArray(ticks))throw new Error("Ticker response format error");
+    break;
+   }catch(error){lastError=error;ticks=null}
+  }
+  if(!ticks)throw lastError||new Error("REST ticker unavailable");
+  const bySymbol=new Map(ticks.map(t=>[t.symbol,t]));
+  let count=0;
+  for(const symbol of symbols){
+   const tick=bySymbol.get(symbol);
+   const id=livePairToCoinId[symbol];
+   const coin=market.find(c=>c.id===id);
+   if(!tick||!coin)continue;
+   const price=Number(tick.lastPrice),change=Number(tick.priceChangePercent);
+   if(!Number.isFinite(price)||price<=0)continue;
+   updateLivePrice(coin,price,change,Number(tick.priceChange),Number(tick.quoteVolume));
+   count++;
+  }
+  if(count){
+   const updated=document.getElementById("liveFeedUpdated");
+   if(updated)updated.textContent="REST tick: "+new Date().toLocaleTimeString("bn-BD");
+   setLiveFeedStatus("BINANCE MARKET DATA · প্রায় ১০ সেকেন্ড অন্তর আপডেট · "+count+"/"+liveCoinIds.size+" pairs","live");
+  }
+ }catch(error){
+  setLiveFeedStatus("Live data connection retry হচ্ছে · "+(error.message||"network error"),"stale");
+  console.warn("REST live ticker error:",error);
+ }finally{livePollingBusy=false}
+}
+function startLivePollingFallback(){
+ if(livePollingTimer)return;
+ setLiveFeedStatus("WebSocket ধীর/বন্ধ · REST live fallback চালু হচ্ছে","connecting");
+ pollLivePrices();
+ livePollingTimer=setInterval(pollLivePrices,10000);
+}
+function startLiveWatchdog(){
+ if(liveWatchdogTimer)clearInterval(liveWatchdogTimer);
+ liveWatchdogTimer=setInterval(()=>{
+  if(!liveLastMessageAt||Date.now()-liveLastMessageAt>15000){
+   if(!livePollingTimer)startLivePollingFallback();
+  }
+ },5000);
 }
 function connectLiveSocket(streams){
  if(liveReconnectTimer){clearTimeout(liveReconnectTimer);liveReconnectTimer=null}
  const base=LIVE_WS_HOSTS[liveWsHostIndex%LIVE_WS_HOSTS.length];
  let socket;
  try{socket=new WebSocket(base+streams)}catch(error){
-   liveWsHostIndex++;
-   liveReconnectTimer=setTimeout(()=>connectLiveSocket(streams),5000);
-   return;
+  liveWsHostIndex++;
+  startLivePollingFallback();
+  liveReconnectTimer=setTimeout(()=>connectLiveSocket(streams),7000);
+  return;
  }
  liveSocket=socket;
+ const connectTimeout=setTimeout(()=>{
+  if(socket.readyState!==WebSocket.OPEN){
+   setLiveFeedStatus("WebSocket response দিচ্ছে না · REST live fallback চালু","stale");
+   startLivePollingFallback();
+   try{socket.close()}catch(e){}
+  }
+ },12000);
  socket.onopen=()=>{
-   setLiveFeedStatus("BINANCE SPOT · LIVE TICK · "+liveCoinIds.size+"/50 pairs · বাকিগুলো snapshot","live");
+  clearTimeout(connectTimeout);
+  setLiveFeedStatus("BINANCE SPOT · WebSocket connected · প্রথম tick-এর অপেক্ষায়","connecting");
  };
  socket.onmessage=event=>{
-   try{
-     const packet=JSON.parse(event.data),tick=packet.data||packet;
-     if(!tick||!tick.s)return;
-     const id=livePairToCoinId[tick.s.toUpperCase()];
-     if(!id)return;
-     const coin=market.find(c=>c.id===id);
-     if(!coin)return;
-     updateLivePrice(coin,Number(tick.c),Number(tick.P),Number(tick.p),Number(tick.q));
-   }catch(error){console.warn("Live ticker message error:",error)}
+  try{
+   const packet=JSON.parse(event.data);
+   const tick=packet.data||packet;
+   if(!tick||!tick.s)return;
+   const id=livePairToCoinId[tick.s.toUpperCase()];
+   if(!id)return;
+   const coin=market.find(c=>c.id===id);
+   if(!coin)return;
+   liveLastMessageAt=Date.now();
+   if(livePollingTimer){
+    clearInterval(livePollingTimer);
+    livePollingTimer=null;
+   }
+   setLiveFeedStatus("BINANCE SPOT · LIVE WEBSOCKET TICK · "+liveCoinIds.size+"/50 pairs","live");
+   updateLivePrice(coin,Number(tick.c),Number(tick.P),Number(tick.p),Number(tick.q));
+  }catch(error){console.warn("Live ticker message error:",error)}
  };
- socket.onerror=()=>setLiveFeedStatus("Live feed reconnect হচ্ছে…","stale");
+ socket.onerror=()=>{
+  setLiveFeedStatus("WebSocket সংযোগে সমস্যা · REST fallback চেষ্টা হচ্ছে","stale");
+  startLivePollingFallback();
+ };
  socket.onclose=()=>{
-   setLiveFeedStatus("Live feed reconnect হচ্ছে…","stale");
-   liveWsHostIndex=(liveWsHostIndex+1)%LIVE_WS_HOSTS.length;
-   liveReconnectTimer=setTimeout(()=>connectLiveSocket(streams),6000);
+  clearTimeout(connectTimeout);
+  setLiveFeedStatus("WebSocket reconnect হচ্ছে · REST fallback চলবে","stale");
+  startLivePollingFallback();
+  liveWsHostIndex=(liveWsHostIndex+1)%LIVE_WS_HOSTS.length;
+  liveReconnectTimer=setTimeout(()=>connectLiveSocket(streams),8000);
  };
 }
 
