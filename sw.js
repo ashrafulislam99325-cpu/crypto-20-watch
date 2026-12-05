@@ -1,4 +1,4 @@
-const CACHE_NAME = "crypto50-watch-shell-v6";
+const CACHE_NAME = "crypto50-watch-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
