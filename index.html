@@ -187,7 +187,7 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 .thesis-cell small{display:block;color:#8ca5ba;font-size:9px;margin-top:4px}
 .mobile-thesis{margin-top:11px;padding:9px 10px;border-radius:10px;background:rgba(19,41,60,.6);font-size:11px;line-height:1.45;color:#c5d8e7}
 .mobile-thesis small{display:block;color:#8ca5ba;font-size:9px;margin-top:4px}
-#categoryFilter{min-width:112px}
+
 @media(max-width:800px){.research-radar{padding:14px;margin:14px 0 17px}.radar-grid{grid-template-columns:1fr}.radar-title h2{font-size:17px}.radar-pulse{font-size:8px}.thesis-cell{min-width:210px}}
 @media(max-width:430px){.radar-title{flex-direction:column}.radar-title h2{font-size:16px}.radar-pulse{align-self:flex-start}.radar-card{padding:11px}}
 
@@ -1184,12 +1184,17 @@ async function fetchCoinHistory(coin){
 }
 async function fetchCoinGeckoAtl(coin){
  if(!coin.cgId)return null;
+ const cacheKey="crypto50_ath_atl_"+coin.id;
+ const cached=readStore(cacheKey,null);
+ if(cached&&cached.savedAt>Date.now()-24*60*60*1000&&cached.data)return cached.data;
  const url=`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(coin.cgId)}&price_change_percentage=24h`;
  const response=await fetch(url,{cache:"no-store"});
  if(!response.ok)throw new Error("CoinGecko market reference unavailable");
  const rows=await response.json(),data=rows&&rows[0];
  if(!data)return null;
- return {ath:Number.isFinite(Number(data.ath))?Number(data.ath):null,athDate:data.ath_date||"",atl:Number.isFinite(Number(data.atl))?Number(data.atl):null,atlDate:data.atl_date||""};
+ const result={ath:data.ath!=null&&Number.isFinite(Number(data.ath))?Number(data.ath):null,athDate:data.ath_date||"",atl:data.atl!=null&&Number.isFinite(Number(data.atl))?Number(data.atl):null,atlDate:data.atl_date||""};
+ saveStore(cacheKey,{savedAt:Date.now(),data:result});
+ return result;
 }
 async function openCoinDetails(id){
  const coin=COINS.find(c=>c.id===id);
