@@ -1,11 +1,18 @@
 {
-  "name": "Crypto 20 Watch — Price Tracker & Alerts",
-  "short_name": "Crypto 20 Watch",
+  "name": "Crypto 50 Watch — Premium Market Radar",
+  "short_name": "Crypto 50",
+  "description": "Track 50 crypto assets with market data, alerts and research notes.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080e19",
+  "orientation": "portrait",
+  "background_color": "#070d17",
   "theme_color": "#0b1220",
+  "categories": [
+    "finance",
+    "utilities"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
