@@ -1060,7 +1060,7 @@ function setLiveFeedStatus(message,state="connecting"){
  if(label)label.textContent=message;
  if(dot)dot.className="live-dot "+state;
 }
-function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume){
+function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume,source="Binance"){
  if(!Number.isFinite(price))return;
  const previous=Number.isFinite(lastPrices[coin.id])?lastPrices[coin.id]:(Number.isFinite(coin.price)?coin.price:null);
  const delta=previous===null?null:price-previous;
@@ -1069,7 +1069,7 @@ function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume){
  lastPrices[coin.id]=price;
  lastTickChanges[coin.id]={delta,pct:movePct,direction,at:Date.now()};
  coin.price=price;
- coin.dataSource="Binance";
+ coin.dataSource=source;
  if(Number.isFinite(change24h))coin.change=change24h;
  if(Number.isFinite(absolute24h))coin.change24hAbsolute=absolute24h;
  if(Number.isFinite(quoteVolume))coin.volume=quoteVolume;
@@ -1105,33 +1105,19 @@ async function startLiveTicker(){
  if(liveTickerStarted)return;
  liveTickerStarted=true;
  try{
-   let exchangeInfo=null,lastError=null;
-   for(const endpoint of ["https://data-api.binance.vision/api/v3/exchangeInfo","https://api.binance.com/api/v3/exchangeInfo"]){
-     try{
-       const response=await fetch(endpoint,{cache:"no-store"});
-       if(!response.ok)throw new Error("Exchange symbols HTTP "+response.status);
-       exchangeInfo=await response.json();
-       break;
-     }catch(error){lastError=error}
-   }
-   if(!exchangeInfo)throw lastError||new Error("Exchange symbol list unavailable");
-   const available=new Set((exchangeInfo.symbols||[]).filter(x=>x.status==="TRADING"&&x.quoteAsset==="USDT"&&x.isSpotTradingAllowed!==false).map(x=>x.symbol));
-   const supported=COINS.filter(c=>available.has((c.symbol+"USDT").toUpperCase()));
-   liveCoinIds=new Set(supported.map(c=>c.id));
-   liveTickerReady=true;
-   livePairToCoinId={};
-   supported.forEach(c=>livePairToCoinId[(c.symbol+"USDT").toUpperCase()]=c.id);
-   if(!supported.length)throw new Error("No matching USDT spot pairs were found");
-   const streams=supported.map(c=>(c.symbol+"usdt").toLowerCase()+"@ticker").join("/");
-   render();
-   setLiveFeedStatus("Binance Spot · "+supported.length+"/50 live pairs · বাকিগুলো market snapshot","connecting");
-   connectLiveSocket(streams);
-   startLiveWatchdog();
+  livePairToCoinId={};
+  COINS.forEach(c=>{livePairToCoinId[(c.symbol+"USDT").toUpperCase()]=c.id});
+  liveCoinIds=new Set();
+  liveTickerReady=false;
+  render();
+  setLiveFeedStatus("Binance Global Ticker · tracked coins-এর live pair খোঁজা হচ্ছে","connecting");
+  connectLiveSocket("!ticker@arr");
+  startLiveWatchdog();
  }catch(error){
-   liveTickerStarted=false;
-   setLiveFeedStatus("Exchange live feed পাওয়া যায়নি · আবার চেষ্টা করা হবে","stale");
-   console.warn("Live ticker unavailable:",error);
-   setTimeout(()=>{if(!liveTickerStarted)startLiveTicker()},15000);
+  liveTickerStarted=false;
+  setLiveFeedStatus("Live ticker শুরু করা যায়নি · আবার চেষ্টা হবে","stale");
+  console.warn("Live ticker startup error:",error);
+  setTimeout(()=>{if(!liveTickerStarted)startLiveTicker()},15000);
  }
 }
 function refreshTopMovers(){
@@ -1145,47 +1131,37 @@ function refreshTopMovers(){
  document.getElementById("topLoserHint").textContent=loss.name;
 }
 async function pollLivePrices(){
- if(livePollingBusy||!Object.keys(livePairToCoinId).length)return;
+ if(livePollingBusy)return;
  livePollingBusy=true;
  try{
-  const symbols=Object.keys(livePairToCoinId);
-  const query=encodeURIComponent(JSON.stringify(symbols));
-  let ticks=null,lastError=null;
-  for(const host of ["https://data-api.binance.vision","https://api.binance.com"]){
-   try{
-    ticks=await fetchJsonWithTimeout(host+"/api/v3/ticker/24hr?symbols="+query,12000);
-    if(!Array.isArray(ticks))throw new Error("Ticker response format error");
-    break;
-   }catch(error){lastError=error;ticks=null}
-  }
-  if(!ticks)throw lastError||new Error("REST ticker unavailable");
-  const bySymbol=new Map(ticks.map(t=>[t.symbol,t]));
+  const rows=await fetchJsonWithTimeout(API,20000);
+  if(!Array.isArray(rows))throw new Error("CoinPaprika snapshot format error");
+  const byId=new Map(rows.map(x=>[x.id,x]));
   let count=0;
-  for(const symbol of symbols){
-   const tick=bySymbol.get(symbol);
-   const id=livePairToCoinId[symbol];
-   const coin=market.find(c=>c.id===id);
-   if(!tick||!coin)continue;
-   const price=Number(tick.lastPrice),change=Number(tick.priceChangePercent);
+  for(const coin of market){
+   const row=byId.get(coin.id);
+   if(!row)continue;
+   const q=row.quotes&&row.quotes.USD?row.quotes.USD:{};
+   const price=Number(q.price),change=Number(q.percent_change_24h),volume=Number(q.volume_24h);
    if(!Number.isFinite(price)||price<=0)continue;
-   updateLivePrice(coin,price,change,Number(tick.priceChange),Number(tick.quoteVolume));
+   updateLivePrice(coin,price,change,null,volume,"CoinPaprika");
    count++;
   }
   if(count){
    const updated=document.getElementById("liveFeedUpdated");
-   if(updated)updated.textContent="REST tick: "+new Date().toLocaleTimeString("bn-BD");
-   setLiveFeedStatus("BINANCE MARKET DATA · প্রায় ১০ সেকেন্ড অন্তর আপডেট · "+count+"/"+liveCoinIds.size+" pairs","live");
-  }
+   if(updated)updated.textContent="Snapshot refresh: "+new Date().toLocaleTimeString("bn-BD");
+   setLiveFeedStatus("CoinPaprika market snapshot · "+count+"/50 coins · exchange tick-এর বিকল্প","connecting");
+  }else throw new Error("কোনো tracked coin-এর নতুন price পাওয়া যায়নি");
  }catch(error){
-  setLiveFeedStatus("Live data connection retry হচ্ছে · "+(error.message||"network error"),"stale");
-  console.warn("REST live ticker error:",error);
+  setLiveFeedStatus("Live ও snapshot data—দুটির সংযোগেই সমস্যা · "+(error.message||"network error"),"stale");
+  console.warn("Snapshot fallback error:",error);
  }finally{livePollingBusy=false}
 }
 function startLivePollingFallback(){
  if(livePollingTimer)return;
  setLiveFeedStatus("WebSocket ধীর/বন্ধ · REST live fallback চালু হচ্ছে","connecting");
  pollLivePrices();
- livePollingTimer=setInterval(pollLivePrices,10000);
+ livePollingTimer=setInterval(pollLivePrices,60000);
 }
 function startLiveWatchdog(){
  if(liveWatchdogTimer)clearInterval(liveWatchdogTimer);
@@ -1220,19 +1196,26 @@ function connectLiveSocket(streams){
  socket.onmessage=event=>{
   try{
    const packet=JSON.parse(event.data);
-   const tick=packet.data||packet;
-   if(!tick||!tick.s)return;
-   const id=livePairToCoinId[tick.s.toUpperCase()];
-   if(!id)return;
-   const coin=market.find(c=>c.id===id);
-   if(!coin)return;
-   liveLastMessageAt=Date.now();
-   if(livePollingTimer){
-    clearInterval(livePollingTimer);
-    livePollingTimer=null;
+   const data=packet.data||packet;
+   const ticks=Array.isArray(data)?data:[data];
+   for(const tick of ticks){
+    if(!tick||!tick.s)continue;
+    const id=livePairToCoinId[tick.s.toUpperCase()];
+    if(!id)continue;
+    const coin=market.find(c=>c.id===id);
+    if(!coin)continue;
+    liveLastMessageAt=Date.now();
+    const newPair=!liveCoinIds.has(id);
+    liveCoinIds.add(id);
+    liveTickerReady=true;
+    if(livePollingTimer){
+     clearInterval(livePollingTimer);
+     livePollingTimer=null;
+    }
+    setLiveFeedStatus("BINANCE GLOBAL MARKET · LIVE TICK · "+liveCoinIds.size+"/50 matched pairs","live");
+    updateLivePrice(coin,Number(tick.c),Number(tick.P),Number(tick.p),Number(tick.q),"Binance");
+    if(newPair)render();
    }
-   setLiveFeedStatus("BINANCE SPOT · LIVE WEBSOCKET TICK · "+liveCoinIds.size+"/50 pairs","live");
-   updateLivePrice(coin,Number(tick.c),Number(tick.P),Number(tick.p),Number(tick.q));
   }catch(error){console.warn("Live ticker message error:",error)}
  };
  socket.onerror=()=>{
