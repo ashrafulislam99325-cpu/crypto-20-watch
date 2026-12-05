@@ -1509,7 +1509,7 @@ setInterval(loadMarket,REFRESH_MS);
 
 (function(){
   "use strict";
-  if(!window.COINS || !window.market || !document.getElementById("mainNav")) return;
+  if(typeof COINS === "undefined" || typeof market === "undefined" || !document.getElementById("mainNav")) return;
   var nav=document.getElementById("mainNav");
   var addonPages=["heatmap","research","unlocks","portfolio","backup"];
   var labels={heatmap:"Heatmap",research:"Research",unlocks:"Token Unlocks",portfolio:"Paper Portfolio",backup:"Backup"};
@@ -1535,15 +1535,15 @@ setInterval(loadMarket,REFRESH_MS);
   window.showPage=function(page){
     baseShowPage(page);
     addonPages.forEach(function(p){document.getElementById(panelIds[p]).hidden=(page!==p);});
-    document.querySelectorAll(".main-nav .nav-tab").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-addon-page")===page || (page==="overview"&&b.getAttribute("data-page")==="overview") || (page==="list"&&b.getAttribute("data-category")===window.activeCategory));});
+    document.querySelectorAll(".main-nav .nav-tab").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-addon-page")===page || (page==="overview"&&b.getAttribute("data-page")==="overview") || (page==="list"&&b.getAttribute("data-category")===activeCategory));});
     if(panelIds[page]) renderAddonPage(page);
   };
   function storeRead(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback;}}
   function storeWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false;}}
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-  function getCoin(id){return window.COINS.find(function(c){return c.id===id;});}
-  function getMarket(id){return window.market.find(function(c){return c.id===id;})||getCoin(id)||{};}
-  function coinOptions(id){return window.COINS.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+esc(c.symbol)+')</option>';}).join("");}
+  function getCoin(id){return COINS.find(function(c){return c.id===id;});}
+  function getMarket(id){return market.find(function(c){return c.id===id;})||getCoin(id)||{};}
+  function coinOptions(id){return COINS.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+esc(c.symbol)+')</option>';}).join("");}
   function moneySafe(n){return typeof window.money==="function"?window.money(n):"$"+Number(n||0).toFixed(2);}
   function percentSafe(n){return typeof window.pct==="function"?window.pct(n):Number(n||0).toFixed(2)+"%";}
   var notesKey="crypto50_research_notes",unlockKey="crypto50_unlocks",paperKey="crypto50_paper_transactions";
@@ -1554,7 +1554,7 @@ setInterval(loadMarket,REFRESH_MS);
   document.getElementById("unlockDate").value=new Date().toISOString().slice(0,10);
   var researchSelect=document.getElementById("researchCoin");
   function renderResearch(){
-    var id=researchSelect.value||window.COINS[0].id,c=getCoin(id),m=getMarket(id);
+    var id=researchSelect.value||COINS[0].id,c=getCoin(id),m=getMarket(id);
     document.getElementById("researchNotes").value=researchNotes[id]||"";
     document.getElementById("researchContent").innerHTML='<div class="addon-metrics"><div class="addon-metric"><span>Current Price</span><b>'+moneySafe(m.price)+'</b></div><div class="addon-metric"><span>24h Change</span><b class="'+(Number(m.change)>=0?"pos":"neg")+'">'+percentSafe(m.change)+'</b></div><div class="addon-metric"><span>Market Cap</span><b>'+esc(window.compact?window.compact(m.cap):"—")+'</b></div><div class="addon-metric"><span>Rank</span><b>'+(m.rank||"—")+'</b></div></div><div class="addon-row"><div><strong>'+esc(c.name)+' ('+esc(c.symbol)+')</strong><small>'+esc(c.segment||"Project segment not supplied")+'</small></div><span class="addon-muted">Watchlist profile</span></div><div class="addon-row"><div><strong>Research Thesis</strong><small>'+esc(c.thesis||"No thesis supplied in the current watchlist.")+'</small></div></div><div class="addon-row"><div><strong>Key Risks</strong><small>'+esc(c.risk||"No risk note supplied.")+'</small></div></div><p class="addon-muted" style="margin:12px 2px 0">এই তথ্য watchlist-এর research notes থেকে নেওয়া; এটি independent due diligence বা buy/sell recommendation নয়।</p>';
   }
@@ -1566,7 +1566,7 @@ setInterval(loadMarket,REFRESH_MS);
   document.getElementById("openResearchHistory").addEventListener("click",function(){window.openCoinDetails(researchSelect.value);});
   function renderHeatmap(){
     var grid=document.getElementById("heatmapGrid");
-    var rows=window.market.slice().sort(function(a,b){return (b.cap||0)-(a.cap||0);});
+    var rows=market.slice().sort(function(a,b){return (b.cap||0)-(a.cap||0);});
     grid.innerHTML=rows.map(function(c){
       var change=Number(c.change),cls=!Number.isFinite(change)?"flat":change>=0?"gain":"loss";
       return '<button type="button" class="heat-tile '+cls+'" data-heat-coin="'+esc(c.id)+'"><div class="heat-symbol">'+esc(c.symbol)+'</div><div class="heat-name">'+esc(c.name)+'</div><div class="heat-price">'+moneySafe(c.price)+'</div><div class="heat-change">'+percentSafe(c.change)+'</div></button>';
@@ -1665,7 +1665,7 @@ setInterval(loadMarket,REFRESH_MS);
   }
   var oldRender=window.render;
   if(typeof oldRender==="function"){
-    window.render=function(){oldRender();if(document.getElementById("heatmapView"))renderAddonPage(window.currentPage);};
+    window.render=function(){oldRender();if(document.getElementById("heatmapView"))renderAddonPage(currentPage);};
   }
   document.querySelector("[data-addon-refresh]").addEventListener("click",function(){window.loadMarket();});
   renderResearch();renderHeatmap();renderUnlocks();renderPortfolio();
