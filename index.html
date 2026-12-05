@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220">
-<title>Crypto 20 Watch — Price Tracker & Alerts</title>
+<title>Crypto 50 Watch — Premium Market Radar</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -165,6 +165,32 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Premium 50 Radar */
+.research-radar{margin:18px 0 20px;padding:18px;border:1px solid rgba(108,174,206,.19);border-radius:20px;background:linear-gradient(125deg,rgba(13,32,50,.96),rgba(8,19,32,.96));box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.radar-title{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.eyebrow{font-size:10px;letter-spacing:1.5px;color:#55dcb9;font-weight:800}
+.radar-title h2{font-size:19px;margin:3px 0 2px;letter-spacing:-.3px}
+.radar-title p{margin:0;color:#91a9bf;font-size:11px}
+.radar-pulse{font-size:9px;letter-spacing:1px;color:#8ff5d5;border:1px solid rgba(61,215,176,.28);background:rgba(29,151,125,.1);padding:7px 10px;border-radius:20px;white-space:nowrap}
+.radar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.radar-card{padding:13px;border:1px solid rgba(126,165,197,.14);border-radius:13px;background:rgba(19,39,59,.64)}
+.radar-card b{font-size:10px;letter-spacing:.65px;color:#dffaf3}
+.radar-card p{font-size:11px;line-height:1.5;color:#9ab0c4;margin:6px 0 0}
+.meme-radar{border-color:rgba(247,174,91,.25)}.utility-radar{border-color:rgba(64,205,190,.25)}.core-radar{border-color:rgba(96,160,239,.25)}
+.radar-foot{font-size:10px;color:#7894aa;margin-top:12px;line-height:1.55}
+.segment-pill{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:20px;font-size:8px;letter-spacing:.3px;font-weight:800;background:#19334b;color:#9fc8e5;white-space:normal}
+.segment-pill.meme{background:rgba(164,103,38,.2);color:#ffce8a;border:1px solid rgba(235,165,76,.18)}
+.segment-pill.utility{background:rgba(22,135,119,.18);color:#8ff0d4;border:1px solid rgba(65,212,180,.2)}
+.segment-pill.core{background:rgba(56,112,176,.18);color:#a7d2ff;border:1px solid rgba(98,162,231,.2)}
+.thesis-cell{min-width:230px;max-width:300px;white-space:normal;font-size:11px;line-height:1.45;color:#d3e4f1}
+.thesis-cell small{display:block;color:#8ca5ba;font-size:9px;margin-top:4px}
+.mobile-thesis{margin-top:11px;padding:9px 10px;border-radius:10px;background:rgba(19,41,60,.6);font-size:11px;line-height:1.45;color:#c5d8e7}
+.mobile-thesis small{display:block;color:#8ca5ba;font-size:9px;margin-top:4px}
+#categoryFilter{min-width:112px}
+@media(max-width:800px){.research-radar{padding:14px;margin:14px 0 17px}.radar-grid{grid-template-columns:1fr}.radar-title h2{font-size:17px}.radar-pulse{font-size:8px}.thesis-cell{min-width:210px}}
+@media(max-width:430px){.radar-title{flex-direction:column}.radar-title h2{font-size:16px}.radar-pulse{align-self:flex-start}.radar-card{padding:11px}}
+
 </style>
 </head>
 <body>
@@ -172,7 +198,7 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 <header>
   <div class="brand">
     <div class="logo">₿</div>
-    <div><h1>Crypto 20 Watch</h1><div class="sub">২০টি কয়েন · Price Tracker & Alert Dashboard</div></div>
+    <div><h1>Crypto 50 Watch</h1><div class="sub">৫০টি অ্যাসেট · Premium Market & Research Radar</div></div>
   </div>
   <div class="actions">
     <button class="btn" id="installAppBtn" hidden>⬇ Install App</button>
@@ -182,12 +208,13 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 </header>
 
 <div class="stats">
-  <div class="stat"><div class="label">পর্যবেক্ষণে কয়েন</div><div class="value" id="totalCoins">২০</div><div class="hint">নির্বাচিত watchlist</div></div>
+  <div class="stat"><div class="label">পর্যবেক্ষণে কয়েন</div><div class="value" id="totalCoins">৫০</div><div class="hint">Core 15 · Meme 20 · Utility 15</div></div>
   <div class="stat"><div class="label">আজকের Top Gainer</div><div class="value" id="topGainer">—</div><div class="hint" id="topGainerHint">ডেটা লোড হচ্ছে</div></div>
   <div class="stat"><div class="label">আজকের Top Loser</div><div class="value" id="topLoser">—</div><div class="hint" id="topLoserHint">ডেটা লোড হচ্ছে</div></div>
   <div class="stat"><div class="label">সক্রিয় Price Alert</div><div class="value" id="activeAlerts">০</div><div class="hint">এই ব্রাউজারে সংরক্ষিত</div></div>
 </div>
 
+<div class="research-radar"><div class="radar-title"><div><span class="eyebrow">RESEARCH RADAR</span><h2>৩০টি নতুন প্রজেক্ট পর্যবেক্ষণে</h2><p>১৫টি Meme · ১৫টি Utility — এগুলো গবেষণার তালিকা, ভবিষ্যৎ রিটার্নের পূর্বাভাস নয়।</p></div><div class="radar-pulse">LIVE WATCHLIST</div></div><div class="radar-grid"><div class="radar-card meme-radar"><b>MEME RADAR · ২০</b><p>Community, narrative, market depth ও token supply পর্যবেক্ষণ। ঝুঁকি অত্যন্ত বেশি।</p></div><div class="radar-card utility-radar"><b>UTILITY RADAR · ১৫</b><p>DeFi, RWA, AI/DePIN, Layer-2, storage, payments ও privacy themes.</p></div><div class="radar-card core-radar"><b>CORE WATCH · ১৫</b><p>আগের watchlist-এর non-meme core assets অপরিবর্তিত।</p></div></div><div class="radar-foot">Research lens: ecosystem usage · developer activity · liquidity/volume · token supply/unlocks · security · regulatory risk. কোনোটিই buy/sell signal নয়।</div></div>
 <div class="alert-strip" id="alertStrip"></div>
 <div class="toolbar">
   <input class="search" id="search" placeholder="কয়েনের নাম বা Symbol খুঁজুন..." autocomplete="off">
@@ -197,6 +224,7 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
     <button class="filter" data-filter="losers">কমছে</button>
     <button class="filter" data-filter="alerts">Alert আছে</button>
   </div>
+  <select class="sort" id="categoryFilter"><option value="all">সব ৫০টি</option><option value="core">Core ১৫</option><option value="meme">Meme ২০</option><option value="utility">Utility ১৫</option></select>
   <select class="sort" id="sort">
     <option value="rank">Rank অনুযায়ী</option>
     <option value="change">২৪ ঘণ্টার পরিবর্তন</option>
@@ -208,8 +236,8 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 
 <div class="table-wrap">
 <table>
-<thead><tr><th>#</th><th>কয়েন</th><th>দাম (USD)</th><th>২৪ ঘণ্টা</th><th>Market Cap</th><th>Volume 24h</th><th>Price Alert</th></tr></thead>
-<tbody id="tableBody"><tr><td colspan="7" class="empty">লোড হচ্ছে…</td></tr></tbody>
+<thead><tr><th>#</th><th>কয়েন</th><th>Project Thesis / Risk</th><th>দাম (USD)</th><th>২৪ ঘণ্টা</th><th>Market Cap</th><th>Volume 24h</th><th>Price Alert</th></tr></thead>
+<tbody id="tableBody"><tr><td colspan="8" class="empty">লোড হচ্ছে…</td></tr></tbody>
 </table>
 </div>
 <div class="mobile-list" id="mobileList"><div class="empty">লোড হচ্ছে…</div></div>
@@ -241,30 +269,62 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 
 <script>
 const COINS = [
- {symbol:"BTC",name:"Bitcoin",id:"btc-bitcoin"},
- {symbol:"ETH",name:"Ethereum",id:"eth-ethereum"},
- {symbol:"BNB",name:"BNB",id:"bnb-binance-coin"},
- {symbol:"SOL",name:"Solana",id:"sol-solana"},
- {symbol:"XRP",name:"XRP",id:"xrp-xrp"},
- {symbol:"ADA",name:"Cardano",id:"ada-cardano"},
- {symbol:"DOGE",name:"Dogecoin",id:"doge-dogecoin"},
- {symbol:"TRX",name:"TRON",id:"trx-tron"},
- {symbol:"LINK",name:"Chainlink",id:"link-chainlink"},
- {symbol:"AVAX",name:"Avalanche",id:"avax-avalanche"},
- {symbol:"DOT",name:"Polkadot",id:"dot-polkadot"},
- {symbol:"LTC",name:"Litecoin",id:"ltc-litecoin"},
- {symbol:"TON",name:"Toncoin",id:"ton-toncoin"},
- {symbol:"SUI",name:"Sui",id:"sui-sui"},
- {symbol:"HBAR",name:"Hedera",id:"hbar-hedera-hashgraph"},
- {symbol:"SHIB",name:"Shiba Inu",id:"shib-shiba-inu"},
- {symbol:"PEPE",name:"Pepe",id:"pepe-pepe"},
- {symbol:"BONK",name:"Bonk",id:"bonk-bonk"},
- {symbol:"FLOKI",name:"FLOKI",id:"floki-floki"},
- {symbol:"CORE",name:"Core DAO",id:"core-core-dao"}
+  {"symbol":"BTC","name":"Bitcoin","id":"btc-bitcoin","bucket":"core","segment":"Store of value","thesis":"সীমিত সরবরাহ ও দীর্ঘমেয়াদি নেটওয়ার্ক গ্রহণযোগ্যতা পর্যবেক্ষণ","risk":"ম্যাক্রো অর্থনীতি ও উচ্চ মূল্য-অস্থিরতা"},
+  {"symbol":"ETH","name":"Ethereum","id":"eth-ethereum","bucket":"core","segment":"Smart-contract L1","thesis":"DeFi, stablecoin ও Layer-2 অ্যাপের প্রধান settlement layer","risk":"প্রতিযোগিতা, ফি ও নেটওয়ার্ক জটিলতা"},
+  {"symbol":"BNB","name":"BNB","id":"bnb-binance-coin","bucket":"core","segment":"Exchange ecosystem","thesis":"বড় exchange ও BNB Chain ব্যবহারের সঙ্গে সম্পর্কিত","risk":"কেন্দ্রীকরণ ও নিয়ন্ত্রক ঝুঁকি"},
+  {"symbol":"SOL","name":"Solana","id":"sol-solana","bucket":"core","segment":"High-throughput L1","thesis":"উচ্চ activity, consumer apps ও DeFi ecosystem পর্যবেক্ষণ","risk":"নেটওয়ার্ক নির্ভরতা ও ecosystem concentration"},
+  {"symbol":"XRP","name":"XRP","id":"xrp-xrp","bucket":"core","segment":"Payments","thesis":"Cross-border settlement ও payment integrations পর্যবেক্ষণ","risk":"নিয়ন্ত্রক সিদ্ধান্ত ও adoption"},
+  {"symbol":"ADA","name":"Cardano","id":"ada-cardano","bucket":"core","segment":"Proof-of-stake L1","thesis":"Research-led development ও Cardano ecosystem activity","risk":"বাস্তব ব্যবহার ও developer adoption"},
+  {"symbol":"DOGE","name":"Dogecoin","id":"doge-dogecoin","bucket":"meme","segment":"Meme · payments","thesis":"দীর্ঘস্থায়ী community ও payment narrative পর্যবেক্ষণ","risk":"Sentiment নির্ভরতা ও সীমিত utility"},
+  {"symbol":"TRX","name":"TRON","id":"trx-tron","bucket":"core","segment":"Payments · stablecoin rails","thesis":"Stablecoin transfer ও on-chain payment activity","risk":"কেন্দ্রীকরণ ও নিয়ন্ত্রক ঝুঁকি"},
+  {"symbol":"LINK","name":"Chainlink","id":"link-chainlink","bucket":"core","segment":"Oracle infrastructure","thesis":"Smart contract-এ external data ও cross-chain services","risk":"Token value capture ও প্রতিযোগিতা"},
+  {"symbol":"AVAX","name":"Avalanche","id":"avax-avalanche","bucket":"core","segment":"L1 · app chains","thesis":"Application-specific chains ও institutional deployments","risk":"Ecosystem adoption ও token competition"},
+  {"symbol":"DOT","name":"Polkadot","id":"dot-polkadot","bucket":"core","segment":"Interoperability","thesis":"Cross-chain architecture ও parachain ecosystem","risk":"জটিলতা ও ব্যবহারকারীর চাহিদা"},
+  {"symbol":"LTC","name":"Litecoin","id":"ltc-litecoin","bucket":"core","segment":"Payments","thesis":"দীর্ঘদিনের payment-focused network পর্যবেক্ষণ","risk":"বিকল্প payment network-এর প্রতিযোগিতা"},
+  {"symbol":"TON","name":"Toncoin","id":"ton-toncoin","bucket":"core","segment":"Consumer blockchain","thesis":"Messaging-linked distribution ও consumer apps","risk":"Platform dependency ও adoption"},
+  {"symbol":"SUI","name":"Sui","id":"sui-sui","bucket":"core","segment":"Move-based L1","thesis":"Parallel execution ও growing application ecosystem","risk":"Token unlocks ও L1 competition"},
+  {"symbol":"HBAR","name":"Hedera","id":"hbar-hedera-hashgraph","bucket":"core","segment":"Enterprise DLT","thesis":"Enterprise use cases, tokenization ও network services","risk":"Adoption এবং governance concentration"},
+  {"symbol":"SHIB","name":"Shiba Inu","id":"shib-shiba-inu","bucket":"meme","segment":"Meme · ecosystem","thesis":"বড় community ও Shibarium ecosystem activity পর্যবেক্ষণ","risk":"Narrative, supply ও speculative demand"},
+  {"symbol":"PEPE","name":"Pepe","id":"pepe-pepe","bucket":"meme","segment":"Meme · Ethereum","thesis":"Meme-cycle visibility ও exchange liquidity পর্যবেক্ষণ","risk":"Utility সীমিত, sentiment ও concentration"},
+  {"symbol":"BONK","name":"Bonk","id":"bonk-bonk","bucket":"meme","segment":"Meme · Solana","thesis":"Solana community integrations ও token distribution","risk":"Meme-cycle ও ecosystem dependency"},
+  {"symbol":"FLOKI","name":"FLOKI","id":"floki-floki","bucket":"meme","segment":"Meme · utility attempts","thesis":"Community, gaming ও ecosystem product activity","risk":"Product adoption ও token supply"},
+  {"symbol":"CORE","name":"Core DAO","id":"core-core-dao","bucket":"core","segment":"Bitcoin-aligned EVM","thesis":"Bitcoin-linked DeFi ও EVM ecosystem development","risk":"Adoption, security ও token incentives"},
+  {"symbol":"WIF","name":"dogwifhat","id":"wif-dogwifcoin","bucket":"meme","segment":"Meme · Solana","thesis":"Solana meme culture, community reach ও market liquidity পর্যবেক্ষণ","risk":"কোনো cash-flow ভিত্তি নেই; sentiment ও liquidity ঝুঁকি"},
+  {"symbol":"FARTCOIN","name":"Fartcoin","id":"fartcoin-fartcoin","bucket":"meme","segment":"Meme · AI narrative","thesis":"AI-themed meme narrative ও community attention পর্যবেক্ষণ","risk":"Narrative দ্রুত বদলাতে পারে; বড় drawdown সম্ভব"},
+  {"symbol":"POPCAT","name":"Popcat","id":"popcat-popcat","bucket":"meme","segment":"Meme · Solana","thesis":"Cat-meme recognition ও Solana community activity","risk":"ব্যবহারিক utility সীমিত; trading depth বদলাতে পারে"},
+  {"symbol":"BRETT","name":"Brett (Base)","id":"brett-brett-base","bucket":"meme","segment":"Meme · Base","thesis":"Base ecosystem-এ meme brand recognition পর্যবেক্ষণ","risk":"Base activity ও community sentiment-এর ওপর নির্ভরশীল"},
+  {"symbol":"MOG","name":"Mog Coin","id":"mog-mog-coin","bucket":"meme","segment":"Meme · Ethereum","thesis":"Ethereum meme community ও multi-chain distribution","risk":"Supply, volume authenticity ও liquidity যাচাই জরুরি"},
+  {"symbol":"TURBO","name":"Turbo","id":"turbo-turbo","bucket":"meme","segment":"Meme · AI origin","thesis":"AI-origin story ও meme-community persistence পর্যবেক্ষণ","risk":"AI branding নিজে token utility নিশ্চিত করে না"},
+  {"symbol":"MEW","name":"cat in a dogs world","id":"mew-cat-in-a-dogs-world","bucket":"meme","segment":"Meme · Solana","thesis":"Cat-themed community ও Solana market presence","risk":"Narrative-driven; market depth সীমিত হতে পারে"},
+  {"symbol":"BOME","name":"BOOK OF MEME","id":"bome-book-of-meme","bucket":"meme","segment":"Meme · Solana","thesis":"Meme culture, social content ও Solana ecosystem","risk":"Speculative demand ও supply dynamics"},
+  {"symbol":"PONKE","name":"PONKE","id":"ponke-ponke","bucket":"meme","segment":"Meme · Solana","thesis":"Community engagement ও exchange coverage পর্যবেক্ষণ","risk":"Market depth ও exchange concentration"},
+  {"symbol":"PNUT","name":"Peanut the Squirrel","id":"pnut-peanut-the-squirrel","bucket":"meme","segment":"Meme · Solana","thesis":"Viral-community reach ও liquidity persistence","risk":"Viral attention কমলে demand দ্রুত কমতে পারে"},
+  {"symbol":"SPX","name":"SPX6900","id":"spx-spx6900","bucket":"meme","segment":"Meme · multi-chain","thesis":"Finance-parody meme narrative ও multi-market activity","risk":"Valuation narrative-নির্ভর; উচ্চ অস্থিরতা"},
+  {"symbol":"MEME","name":"Memecoin","id":"meme-memecoin","bucket":"meme","segment":"Meme · social / NFT","thesis":"Memeland community ও social/NFT ecosystem attention","risk":"Token unlocks ও value-capture অনিশ্চয়তা"},
+  {"symbol":"SNEK","name":"SNEK","id":"snek-snek-crd","bucket":"meme","segment":"Meme · Cardano","thesis":"Cardano community presence ও on-chain activity","risk":"Market depth তুলনামূলক সীমিত হতে পারে"},
+  {"symbol":"TOSHI","name":"Toshi","id":"toshi-toshi","bucket":"meme","segment":"Meme · Base","thesis":"Base community reach ও ecosystem integrations","risk":"Meme sentiment ও token utility"},
+  {"symbol":"PUMP","name":"Pump.fun","id":"pump-pumpfun","bucket":"meme","segment":"Meme · launchpad hybrid","thesis":"Solana token-launch activity ও platform engagement পর্যবেক্ষণ","risk":"Platform activity, token unlocks ও meme-cycle dependency"},
+  {"symbol":"AAVE","name":"Aave","id":"aave-new","bucket":"utility","segment":"DeFi · lending","thesis":"On-chain lending, deposits, fees ও protocol revenue পর্যবেক্ষণ","risk":"Smart-contract, collateral ও governance risk"},
+  {"symbol":"UNI","name":"Uniswap","id":"uni-uniswap","bucket":"utility","segment":"DeFi · DEX","thesis":"Decentralized exchange volume, liquidity ও fee/value-capture model","risk":"DEX competition ও regulatory uncertainty"},
+  {"symbol":"ONDO","name":"Ondo","id":"ondo-ondo","bucket":"utility","segment":"RWA · tokenization","thesis":"Tokenized real-world assets ও institutional distribution trend","risk":"Regulation, issuer/custody dependency ও token unlocks"},
+  {"symbol":"RENDER","name":"Render","id":"rndr-render-token","bucket":"utility","segment":"DePIN · GPU compute","thesis":"Decentralized GPU/rendering demand ও compute network usage","risk":"Real demand, supply economics ও centralized cloud competition"},
+  {"symbol":"ARB","name":"Arbitrum","id":"arb-arbitrum","bucket":"utility","segment":"Ethereum · Layer 2","thesis":"Ethereum scaling, DeFi TVL ও application activity","risk":"Token value capture ও scheduled supply releases"},
+  {"symbol":"OP","name":"Optimism","id":"op-optimism","bucket":"utility","segment":"Ethereum · Layer 2","thesis":"OP Stack adoption ও Superchain ecosystem development","risk":"L2 competition ও token utility"},
+  {"symbol":"NEAR","name":"NEAR Protocol","id":"near-near-protocol","bucket":"utility","segment":"L1 · chain abstraction","thesis":"Sharding, chain abstraction ও AI-related developer activity","risk":"Execution, adoption ও L1 competition"},
+  {"symbol":"APT","name":"Aptos","id":"apt-aptos","bucket":"utility","segment":"L1 · Move","thesis":"Move language, parallel execution ও application growth","risk":"Unlock schedule ও ecosystem adoption"},
+  {"symbol":"FIL","name":"Filecoin","id":"fil-filecoin","bucket":"utility","segment":"DePIN · storage","thesis":"Decentralized storage demand ও enterprise/AI data use cases","risk":"Storage economics, emissions ও actual paid demand"},
+  {"symbol":"XLM","name":"Stellar","id":"xlm-stellar","bucket":"utility","segment":"Payments · RWA","thesis":"Cross-border payments, stablecoin rails ও asset issuance","risk":"Network usage বনাম token value capture"},
+  {"symbol":"ATOM","name":"Cosmos","id":"atom-cosmos","bucket":"utility","segment":"Interoperability · IBC","thesis":"Interchain communication ও app-chain ecosystem activity","risk":"Ecosystem fragmentation ও ATOM value capture"},
+  {"symbol":"INJ","name":"Injective","id":"inj-injective-protocol","bucket":"utility","segment":"DeFi · finance L1","thesis":"On-chain financial applications ও exchange infrastructure","risk":"Trading activity, competition ও token emissions"},
+  {"symbol":"HYPE","name":"Hyperliquid","id":"hype-hyperliquid","bucket":"utility","segment":"DeFi · trading infrastructure","thesis":"On-chain exchange activity, fees ও protocol economics","risk":"Venue concentration, governance ও supply schedule"},
+  {"symbol":"MORPHO","name":"Morpho","id":"morpho-morpho","bucket":"utility","segment":"DeFi · lending markets","thesis":"Lending-market efficiency, integrations ও protocol usage","risk":"Smart-contract, collateral & governance risk"},
+  {"symbol":"ZEC","name":"Zcash","id":"zec-zcash","bucket":"utility","segment":"Privacy · zero-knowledge","thesis":"Privacy-preserving payments ও zero-knowledge technology demand","risk":"Regulatory access, adoption ও exchange availability"}
 ];
 const API = "https://api.coinpaprika.com/v1/tickers?quotes=USD";
+const BUCKET_LABEL = {core:"CORE",meme:"MEME",utility:"UTILITY"};
 const REFRESH_MS = 10 * 60 * 1000;
-let market = COINS.map(c => ({id:c.id,name:c.name,symbol:c.symbol,rank:null,price:null,change:null,cap:null,volume:null,updated:""}));
+let market = COINS.map(c => ({...c,rank:null,price:null,change:null,cap:null,volume:null,updated:""}));
+let activeCategory = "all";
 let activeFilter = "all";
 let selectedCoin = null;
 let alerts = readStore("crypto20_alerts", {});
@@ -316,19 +376,21 @@ function checkAlerts(){
 function render(){
  const query=document.getElementById("search").value.trim().toLowerCase();
  let rows=market.filter(c=>{
-   const matches=(c.name+" "+c.symbol).toLowerCase().includes(query);
+   const matches=(c.name+" "+c.symbol+" "+(c.segment||"")+" "+(c.thesis||"")).toLowerCase().includes(query);
+   const categoryMatch=activeCategory==="all" || c.bucket===activeCategory;
    const filter=activeFilter==="all" || (activeFilter==="gainers"&&c.change>0) || (activeFilter==="losers"&&c.change<0) || (activeFilter==="alerts"&&!!alerts[c.id]);
-   return matches&&filter;
+   return matches&&filter&&categoryMatch;
  });
  const sort=document.getElementById("sort").value;
  rows.sort((a,b)=>sort==="change"?b.change-a.change:sort==="price"?b.price-a.price:sort==="cap"?b.cap-a.cap:a.rank-b.rank);
  const tbody=document.getElementById("tableBody"), mobile=document.getElementById("mobileList");
- if(!rows.length){tbody.innerHTML='<tr><td colspan="7" class="empty">কোনো কয়েন পাওয়া যায়নি।</td></tr>';mobile.innerHTML='<div class="empty">কোনো কয়েন পাওয়া যায়নি।</div>';return}
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="8" class="empty">কোনো কয়েন পাওয়া যায়নি।</td></tr>';mobile.innerHTML='<div class="empty">কোনো কয়েন পাওয়া যায়নি।</div>';return}
  tbody.innerHTML=rows.map((c,i)=>{
    const a=alerts[c.id],changeClass=c.change>=0?"pos":"neg";
    return `<tr>
     <td class="muted">${i+1}</td>
-    <td><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div></div></div></td>
+    <td><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div></td>
+    <td class="thesis-cell"><div>${c.thesis||"প্রজেক্টের ব্যবহার ও বাজার পর্যবেক্ষণ"}</div><small>Risk: ${c.risk||"উচ্চ অস্থিরতা"}</small></td>
     <td class="price">${money(c.price)}</td><td class="${changeClass}">${pct(c.change)}</td>
     <td>${compact(c.cap)}</td><td>${compact(c.volume)}</td>
     <td>${a?`<button class="alert-btn set" data-alert="${c.id}">🔔 ${a.direction==="above"?"উপরে":"নিচে"} ${money(a.target)}</button>`:`<button class="alert-btn" data-set="${c.id}">＋ Alert</button>`}</td>
@@ -337,8 +399,8 @@ function render(){
  mobile.innerHTML=rows.map(c=>{
    const a=alerts[c.id],changeClass=c.change>=0?"pos":"neg";
    return `<div class="card">
-    <div class="cardtop"><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div></div></div><div style="text-align:right"><div class="price">${money(c.price)}</div><div class="${changeClass}">${pct(c.change)}</div></div></div>
-    <div class="cardgrid"><div><div class="k">Market Cap</div><div class="v">${compact(c.cap)}</div></div><div><div class="k">Volume 24h</div><div class="v">${compact(c.volume)}</div></div><div><div class="k">২৪ ঘণ্টা</div><div class="v ${changeClass}">${pct(c.change)}</div></div></div>
+    <div class="cardtop"><div class="coin"><div class="coin-icon">${c.symbol.slice(0,3)}</div><div><div class="coin-name">${c.name}</div><div class="symbol">${c.symbol} · Rank ${c.rank||"—"}</div><span class="segment-pill ${c.bucket}">${BUCKET_LABEL[c.bucket]||"WATCH"} · ${c.segment}</span></div></div><div style="text-align:right"><div class="price">${money(c.price)}</div><div class="${changeClass}">${pct(c.change)}</div></div></div>
+    <div class="mobile-thesis">${c.thesis||"প্রজেক্টের ব্যবহার ও বাজার পর্যবেক্ষণ"}<small>Risk: ${c.risk||"উচ্চ অস্থিরতা"}</small></div><div class="cardgrid"><div><div class="k">Market Cap</div><div class="v">${compact(c.cap)}</div></div><div><div class="k">Volume 24h</div><div class="v">${compact(c.volume)}</div></div><div><div class="k">২৪ ঘণ্টা</div><div class="v ${changeClass}">${pct(c.change)}</div></div></div>
     <div style="margin-top:11px">${a?`<button class="alert-btn set" data-alert="${c.id}">🔔 ${a.direction==="above"?"উপরে":"নিচে"} ${money(a.target)} · Alert সরাতে চাপুন</button>`:`<button class="alert-btn" data-set="${c.id}">＋ Price Alert সেট করুন</button>`}</div>
    </div>`;
  }).join("");
@@ -358,15 +420,16 @@ async function loadMarket(){
    const byId=new Map(all.map(x=>[x.id,x]));
    const missing=[];
    market=COINS.map(c=>{
-     const x=byId.get(c.id) || all.find(v=>String(v.symbol).toUpperCase()===c.symbol);
+     const x=byId.get(c.id);
+
      if(!x){
        missing.push(c.symbol);
-       return {id:c.id,name:c.name,symbol:c.symbol,rank:null,price:null,change:null,cap:null,volume:null,updated:""};
+       return {...c,rank:null,price:null,change:null,cap:null,volume:null,updated:""};
      }
      const q=x.quotes?.USD||{};
      const price=Number(q.price);
      return {
-       id:c.id,name:c.name,symbol:c.symbol,rank:Number(x.rank)||null,
+       ...c,rank:Number(x.rank)||null,
        price:Number.isFinite(price)?price:null,
        change:q.percent_change_24h==null?null:Number(q.percent_change_24h),
        cap:q.market_cap==null?null:Number(q.market_cap),
@@ -390,7 +453,7 @@ async function loadMarket(){
    }
    const times=live.map(c=>c.updated).filter(Boolean).sort();
    const newest=times.length?new Date(times[times.length-1]).toLocaleString("bn-BD"):"সময় পাওয়া যায়নি";
-   document.getElementById("status").textContent=`কয়েনের তালিকা: ${COINS.length}/২০ · লাইভ ডেটা: ${live.length}/২০ · সর্বশেষ আপডেট: ${newest}`;
+   document.getElementById("status").textContent=`কয়েনের তালিকা: ${COINS.length}/৫০ · লাইভ ডেটা: ${live.length}/৫০ · সর্বশেষ আপডেট: ${newest}`;
    if(missing.length)document.getElementById("status").textContent+=` · ডেটা নেই: ${missing.join(", ")}`;
    if(live.length===0)document.getElementById("status").textContent+=" · নামের তালিকা দেখা যাচ্ছে, কিন্তু API থেকে দাম পাওয়া যায়নি।";
    checkAlerts();render();
@@ -422,6 +485,7 @@ document.getElementById("saveAlert").addEventListener("click",()=>{
 document.getElementById("cancelModal").addEventListener("click",closeModal);
 document.getElementById("modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
 document.getElementById("search").addEventListener("input",render);
+document.getElementById("categoryFilter").addEventListener("change",e=>{activeCategory=e.target.value;render()});
 document.getElementById("sort").addEventListener("change",render);
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{
  activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();
@@ -432,7 +496,8 @@ document.getElementById("notifyBtn").addEventListener("click",async()=>{
  try{const p=await Notification.requestPermission();showToast(p==="granted"?"ব্রাউজার নোটিফিকেশন চালু হয়েছে।":"নোটিফিকেশন অনুমতি দেওয়া হয়নি।")}
  catch(e){showToast("নোটিফিকেশন চালু করা যায়নি।")}
 });
-document.getElementById("status").textContent="২০টি কয়েনের তালিকা প্রস্তুত। এখন দামের তথ্য আনা হচ্ছে…";
+document.getElementById("totalCoins").textContent=COINS.length.toLocaleString("bn-BD");
+document.getElementById("status").textContent="৫০টি কয়েনের তালিকা প্রস্তুত। এখন দামের তথ্য আনা হচ্ছে…";
 render();
 loadMarket();
 setInterval(loadMarket,REFRESH_MS);
