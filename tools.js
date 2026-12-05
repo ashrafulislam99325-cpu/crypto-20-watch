@@ -52,7 +52,7 @@ function favButton(id){
 function decorateFavButtons(){
  $$("#listView [data-details]").forEach(b=>{
   const id=b.dataset.details,td=b.closest("td");
-  if(td&&!td.querySelector("[data-fav]"))td.appendChild(document.createRange().createContextualFragment(favButton(id)));
+  if(td&&!td.querySelector("[data-fav]"))td.insertAdjacentHTML("beforeend",favButton(id));
  });
  $$("#mobileList [data-details]").forEach(b=>{
   const card=b.closest(".card");
