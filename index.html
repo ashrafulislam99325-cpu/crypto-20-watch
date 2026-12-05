@@ -300,6 +300,48 @@ tbody tr:hover{background:rgba(30,81,99,.22)}
 .coin-icon span{position:relative;z-index:0}
 @media(max-width:800px){.live-feed-bar{font-size:9px;padding:8px 10px}.live-feed-bar #liveFeedUpdated{margin-left:0;width:100%}.tick-move{font-size:9px}}
 
+
+/* Phase 1–3: market intelligence, unlock calendar, paper portfolio and backup */
+.main-nav{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin:0 0 14px;scrollbar-width:thin}
+.main-nav .nav-tab{flex:0 0 auto;white-space:nowrap;border:1px solid rgba(126,165,197,.2);background:rgba(13,29,46,.82);color:#9bb0c3;padding:9px 13px;border-radius:11px;cursor:pointer}
+.main-nav .nav-tab.active{background:linear-gradient(120deg,rgba(17,147,128,.28),rgba(24,117,162,.2));color:#eafff8;border-color:rgba(48,219,179,.5)}
+.addon-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.addon-shortcut{border:1px solid rgba(119,164,196,.18);border-radius:14px;padding:14px;background:linear-gradient(145deg,#12283b,#0b1a2b);color:#eaf6ff;text-align:left;cursor:pointer}
+.addon-shortcut b{display:block;font-size:13px}.addon-shortcut small{display:block;color:#91a7bc;margin-top:4px;font-size:11px}
+.addon-panel{margin:18px 0 22px}
+.addon-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:12px 0 17px}
+.addon-heading h2{font-size:22px;margin:3px 0 4px}.addon-heading p{margin:0;color:#91a7bc;font-size:12px}
+.addon-eyebrow{font-size:10px;letter-spacing:1.2px;color:#5ed7c0;font-weight:800}
+.addon-card{border:1px solid rgba(119,164,196,.18);border-radius:16px;background:linear-gradient(145deg,rgba(16,35,54,.96),rgba(9,22,36,.97));padding:16px;box-shadow:0 10px 26px rgba(0,0,0,.12)}
+.heatmap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.heat-tile{min-height:112px;text-align:left;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;color:#f5fbff;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.heat-tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.38)}
+.heat-tile.gain{background:linear-gradient(145deg,rgba(10,130,88,.7),rgba(9,53,49,.85))}
+.heat-tile.loss{background:linear-gradient(145deg,rgba(160,52,72,.72),rgba(66,25,42,.88))}
+.heat-tile.flat{background:linear-gradient(145deg,rgba(63,91,116,.65),rgba(25,43,62,.9))}
+.heat-symbol{font-size:15px;font-weight:850}.heat-name{font-size:10px;color:#d0e2ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.heat-price{font-size:13px;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}.heat-change{font-size:12px;font-weight:800;margin-top:2px}
+.addon-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.addon-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.addon-field.full{grid-column:1/-1}
+.addon-field label{font-size:11px;color:#a9bed0}
+.addon-field input,.addon-field select,.addon-field textarea{width:100%;min-width:0;background:#091523;border:1px solid rgba(126,165,197,.22);border-radius:10px;padding:10px 11px;color:#eef7ff;outline:none}
+.addon-field textarea{min-height:86px;resize:vertical}
+.addon-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.addon-list{display:grid;gap:9px;margin-top:14px}
+.addon-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid rgba(119,164,196,.14);border-radius:12px;background:rgba(9,22,36,.7);padding:12px}
+.addon-row strong{font-size:13px}.addon-row small{display:block;color:#91a7bc;font-size:10px;margin-top:3px}
+.addon-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.addon-metric{padding:13px;border-radius:13px;border:1px solid rgba(119,164,196,.15);background:rgba(13,29,46,.75);min-width:0}
+.addon-metric span{display:block;font-size:10px;color:#91a7bc}.addon-metric b{display:block;font-size:17px;margin-top:5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.addon-table-wrap{overflow-x:auto;border:1px solid rgba(119,164,196,.16);border-radius:13px;margin-top:12px}
+.addon-table{width:100%;border-collapse:collapse;min-width:570px}.addon-table th,.addon-table td{padding:11px 12px;text-align:left;border-bottom:1px solid rgba(115,154,185,.12);font-size:11px}.addon-table th{color:#a9bed0;background:#13283c}.addon-table td{color:#e4f0fa}.addon-table tr:last-child td{border-bottom:0}
+.addon-muted{color:#91a7bc;font-size:11px;line-height:1.55}.addon-note{border-left:3px solid #36c9ac;background:rgba(25,105,91,.12);padding:10px 12px;border-radius:0 10px 10px 0;color:#b7d8d8;font-size:11px;margin:12px 0}
+.addon-danger{border-color:rgba(255,113,132,.35)!important;color:#ffb5c0!important}
+.addon-link{color:#72d9c2;text-decoration:none}.addon-link:hover{text-decoration:underline}
+@media(max-width:760px){.addon-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.addon-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.addon-form{grid-template-columns:1fr}.addon-field.full{grid-column:auto}.addon-heading h2{font-size:19px}}
+@media(max-width:380px){.addon-shortcuts{gap:7px}.addon-shortcut{padding:11px}.heatmap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -1463,5 +1505,172 @@ setInterval(loadMarket,REFRESH_MS);
 })();
 </script>
 
+<script>
+
+(function(){
+  "use strict";
+  if(!window.COINS || !window.market || !document.getElementById("mainNav")) return;
+  var nav=document.getElementById("mainNav");
+  var addonPages=["heatmap","research","unlocks","portfolio","backup"];
+  var labels={heatmap:"Heatmap",research:"Research",unlocks:"Token Unlocks",portfolio:"Paper Portfolio",backup:"Backup"};
+  addonPages.forEach(function(page){
+    var b=document.createElement("button");
+    b.type="button";b.className="nav-tab";b.textContent=labels[page];b.setAttribute("data-addon-page",page);
+    nav.appendChild(b);
+    b.addEventListener("click",function(){window.showPage(page);});
+  });
+  var panels = ''
+    + '<section class="view-panel addon-panel" id="heatmapView" hidden><div class="addon-heading"><div><div class="addon-eyebrow">MARKET INTELLIGENCE</div><h2>Market Heatmap</h2><p>আপনার watchlist-এর ৫০টি কয়েনের ২৪ ঘণ্টার পরিবর্তন এক নজরে</p></div><button class="btn" type="button" data-addon-refresh>↻ Refresh</button></div><div class="addon-note">সবুজ = দাম বেড়েছে, লাল = দাম কমেছে। রঙ ও শতাংশ বাজারের তথ্যের ওপর নির্ভরশীল; এটি কেনা-বেচার সংকেত নয়।</div><div class="heatmap-grid" id="heatmapGrid"></div></section>'
+    + '<section class="view-panel addon-panel" id="researchView" hidden><div class="addon-heading"><div><div class="addon-eyebrow">RESEARCH DESK</div><h2>Coin Research</h2><p>প্রজেক্টের ব্যবহার, সম্ভাব্য thesis, ঝুঁকি ও নিজের গবেষণার নোট</p></div></div><div class="addon-card"><div class="addon-field"><label for="researchCoin">কয়েন নির্বাচন করুন</label><select id="researchCoin"></select></div><div id="researchContent" style="margin-top:14px"></div><div class="addon-field full" style="margin-top:14px"><label for="researchNotes">নিজের Research Notes (শুধু এই ডিভাইসে সেভ হবে)</label><textarea id="researchNotes" placeholder="আপনার পর্যবেক্ষণ, প্রশ্ন, সূত্র ও ঝুঁকি লিখুন..."></textarea></div><div class="addon-actions"><button class="btn primary" type="button" id="saveResearchNotes">নোট সংরক্ষণ</button><button class="btn" type="button" id="openResearchHistory">Price History ↗</button></div></div></section>'
+    + '<section class="view-panel addon-panel" id="unlocksView" hidden><div class="addon-heading"><div><div class="addon-eyebrow">SUPPLY WATCH</div><h2>Token Unlock Calendar</h2><p>বিশ্বস্ত সূত্র যাচাই করে token unlock event নিজে যোগ ও সংরক্ষণ করুন</p></div></div><div class="addon-card"><form id="unlockForm"><div class="addon-form"><div class="addon-field"><label for="unlockCoin">Coin</label><select id="unlockCoin" required></select></div><div class="addon-field"><label for="unlockDate">Unlock Date</label><input id="unlockDate" type="date" required></div><div class="addon-field"><label for="unlockAmount">পরিমাণ (Token)</label><input id="unlockAmount" type="number" min="0" step="any" required placeholder="যেমন 250000"></div><div class="addon-field"><label for="unlockPercent">Circulating Supply-এর % (ঐচ্ছিক)</label><input id="unlockPercent" type="number" min="0" step="any" placeholder="যেমন 2.5"></div><div class="addon-field full"><label for="unlockSource">Source URL (ঐচ্ছিক, যাচাইয়ের জন্য সুপারিশকৃত)</label><input id="unlockSource" type="url" placeholder="https://..."></div><div class="addon-field full"><label for="unlockNote">নোট (ঐচ্ছিক)</label><input id="unlockNote" type="text" maxlength="180" placeholder="যেমন vesting schedule / source details"></div></div><div class="addon-actions"><button class="btn primary" type="submit">＋ Unlock Event যোগ করুন</button></div></form></div><div class="addon-note">এই ক্যালেন্ডার স্বয়ংক্রিয়ভাবে unlock data সংগ্রহ করে না। তুমি যে event যোগ করবে সেটিই দেখাবে; source ও তারিখ নিজে যাচাই করবে।</div><div class="addon-list" id="unlockList"></div></section>'
+    + '<section class="view-panel addon-panel" id="portfolioView" hidden><div class="addon-heading"><div><div class="addon-eyebrow">SIMULATED TRACKER</div><h2>Paper Portfolio</h2><p>বাস্তব লেনদেন নয়—শুধু অনুশীলন ও watchlist পর্যবেক্ষণের হিসাব</p></div><button class="btn addon-danger" type="button" id="clearPortfolio">Clear Ledger</button></div><div class="addon-card"><form id="paperForm"><div class="addon-form"><div class="addon-field"><label for="paperCoin">Coin</label><select id="paperCoin" required></select></div><div class="addon-field"><label for="paperType">Transaction</label><select id="paperType"><option value="buy">Paper Buy</option><option value="sell">Paper Sell</option></select></div><div class="addon-field"><label for="paperQty">Quantity</label><input id="paperQty" type="number" min="0" step="any" required placeholder="পরিমাণ"></div><div class="addon-field"><label for="paperPrice">Execution Price (USD)</label><input id="paperPrice" type="number" min="0" step="any" required placeholder="প্রতি কয়েনের দাম"></div></div><div class="addon-actions"><button class="btn primary" type="submit">＋ Add Paper Transaction</button><button class="btn" type="button" id="useMarketPrice">বর্তমান Market Price বসাও</button></div></form></div><div class="addon-note">Paper portfolio-তে কোনো wallet connection, real order, deposit বা withdrawal নেই। ফি ও tax হিসাবও অন্তর্ভুক্ত নয়।</div><div class="addon-metrics" id="portfolioMetrics"></div><div class="addon-card"><h3 style="margin:0 0 8px;font-size:14px">Holdings</h3><div id="portfolioHoldings" class="addon-muted">এখনো কোনো paper transaction নেই।</div></div><div class="addon-card" style="margin-top:12px"><h3 style="margin:0 0 8px;font-size:14px">Transaction Ledger</h3><div id="portfolioLedger" class="addon-muted">কোনো transaction নেই।</div></div></section>'
+    + '<section class="view-panel addon-panel" id="backupView" hidden><div class="addon-heading"><div><div class="addon-eyebrow">LOCAL DATA CONTROL</div><h2>Backup & Restore</h2><p>এই ব্রাউজারে রাখা personal data JSON ফাইলে export বা restore করুন</p></div></div><div class="addon-card"><h3 style="margin:0 0 7px;font-size:14px">Backup Export</h3><p class="addon-muted">Price alerts, research notes, unlock events এবং paper portfolio এক ফাইলে export হবে।</p><button class="btn primary" type="button" id="exportBackup">⬇ Download Backup JSON</button><hr style="border:0;border-top:1px solid rgba(115,154,185,.15);margin:18px 0"><h3 style="margin:0 0 7px;font-size:14px">Restore Backup</h3><p class="addon-muted">আগে export করা Crypto Watch JSON backup নির্বাচন করুন। Restore করলে এই অ্যাপের একই ধরনের local data প্রতিস্থাপিত হবে।</p><div class="addon-field"><label for="importBackup">Backup JSON File</label><input id="importBackup" type="file" accept="application/json,.json"></div><div class="addon-actions"><button class="btn" type="button" id="restoreBackup">Restore Selected Backup</button></div></div><div class="addon-note">Backup ফাইলটি নিরাপদ স্থানে রাখো। এটি শুধু এই অ্যাপের local data সংরক্ষণ করে; market price history বা API data নয়।</div><div class="addon-muted" id="backupStatus" style="margin-top:10px"></div></section>';
+  document.getElementById("detailView").insertAdjacentHTML("afterend",panels);
+  var overview=document.getElementById("overviewView");
+  var note=overview.querySelector(".overview-note");
+  if(note) note.insertAdjacentHTML("beforebegin",'<div class="addon-shortcuts"><button class="addon-shortcut" data-addon-shortcut="heatmap"><b>▦ Market Heatmap</b><small>সব কয়েনের price movement</small></button><button class="addon-shortcut" data-addon-shortcut="research"><b>⌕ Research Desk</b><small>Thesis, risk ও personal notes</small></button><button class="addon-shortcut" data-addon-shortcut="unlocks"><b>◷ Token Unlocks</b><small>নিজের event calendar</small></button><button class="addon-shortcut" data-addon-shortcut="portfolio"><b>▤ Paper Portfolio</b><small>সিমুলেটেড holdings ও P/L</small></button></div>');
+  document.querySelectorAll("[data-addon-shortcut]").forEach(function(b){b.addEventListener("click",function(){window.showPage(b.getAttribute("data-addon-shortcut"));});});
+  var baseShowPage=window.showPage;
+  var panelIds={heatmap:"heatmapView",research:"researchView",unlocks:"unlocksView",portfolio:"portfolioView",backup:"backupView"};
+  window.showPage=function(page){
+    baseShowPage(page);
+    addonPages.forEach(function(p){document.getElementById(panelIds[p]).hidden=(page!==p);});
+    document.querySelectorAll(".main-nav .nav-tab").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-addon-page")===page || (page==="overview"&&b.getAttribute("data-page")==="overview") || (page==="list"&&b.getAttribute("data-category")===window.activeCategory));});
+    if(panelIds[page]) renderAddonPage(page);
+  };
+  function storeRead(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback;}}
+  function storeWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false;}}
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function getCoin(id){return window.COINS.find(function(c){return c.id===id;});}
+  function getMarket(id){return window.market.find(function(c){return c.id===id;})||getCoin(id)||{};}
+  function coinOptions(id){return window.COINS.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+esc(c.symbol)+')</option>';}).join("");}
+  function moneySafe(n){return typeof window.money==="function"?window.money(n):"$"+Number(n||0).toFixed(2);}
+  function percentSafe(n){return typeof window.pct==="function"?window.pct(n):Number(n||0).toFixed(2)+"%";}
+  var notesKey="crypto50_research_notes",unlockKey="crypto50_unlocks",paperKey="crypto50_paper_transactions";
+  var researchNotes=storeRead(notesKey,{});
+  var unlocks=storeRead(unlockKey,[]);
+  var transactions=storeRead(paperKey,[]);
+  ["researchCoin","unlockCoin","paperCoin"].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML=coinOptions();});
+  document.getElementById("unlockDate").value=new Date().toISOString().slice(0,10);
+  var researchSelect=document.getElementById("researchCoin");
+  function renderResearch(){
+    var id=researchSelect.value||window.COINS[0].id,c=getCoin(id),m=getMarket(id);
+    document.getElementById("researchNotes").value=researchNotes[id]||"";
+    document.getElementById("researchContent").innerHTML='<div class="addon-metrics"><div class="addon-metric"><span>Current Price</span><b>'+moneySafe(m.price)+'</b></div><div class="addon-metric"><span>24h Change</span><b class="'+(Number(m.change)>=0?"pos":"neg")+'">'+percentSafe(m.change)+'</b></div><div class="addon-metric"><span>Market Cap</span><b>'+esc(window.compact?window.compact(m.cap):"—")+'</b></div><div class="addon-metric"><span>Rank</span><b>'+(m.rank||"—")+'</b></div></div><div class="addon-row"><div><strong>'+esc(c.name)+' ('+esc(c.symbol)+')</strong><small>'+esc(c.segment||"Project segment not supplied")+'</small></div><span class="addon-muted">Watchlist profile</span></div><div class="addon-row"><div><strong>Research Thesis</strong><small>'+esc(c.thesis||"No thesis supplied in the current watchlist.")+'</small></div></div><div class="addon-row"><div><strong>Key Risks</strong><small>'+esc(c.risk||"No risk note supplied.")+'</small></div></div><p class="addon-muted" style="margin:12px 2px 0">এই তথ্য watchlist-এর research notes থেকে নেওয়া; এটি independent due diligence বা buy/sell recommendation নয়।</p>';
+  }
+  researchSelect.addEventListener("change",renderResearch);
+  document.getElementById("saveResearchNotes").addEventListener("click",function(){
+    researchNotes[researchSelect.value]=document.getElementById("researchNotes").value;
+    if(storeWrite(notesKey,researchNotes))window.showToast("Research note এই ডিভাইসে সংরক্ষিত হয়েছে।");else window.showToast("Storage পূর্ণ বা unavailable; note save হয়নি।");
+  });
+  document.getElementById("openResearchHistory").addEventListener("click",function(){window.openCoinDetails(researchSelect.value);});
+  function renderHeatmap(){
+    var grid=document.getElementById("heatmapGrid");
+    var rows=window.market.slice().sort(function(a,b){return (b.cap||0)-(a.cap||0);});
+    grid.innerHTML=rows.map(function(c){
+      var change=Number(c.change),cls=!Number.isFinite(change)?"flat":change>=0?"gain":"loss";
+      return '<button type="button" class="heat-tile '+cls+'" data-heat-coin="'+esc(c.id)+'"><div class="heat-symbol">'+esc(c.symbol)+'</div><div class="heat-name">'+esc(c.name)+'</div><div class="heat-price">'+moneySafe(c.price)+'</div><div class="heat-change">'+percentSafe(c.change)+'</div></button>';
+    }).join("");
+    grid.querySelectorAll("[data-heat-coin]").forEach(function(b){b.addEventListener("click",function(){window.openCoinDetails(b.getAttribute("data-heat-coin"));});});
+  }
+  function renderUnlocks(){
+    var list=document.getElementById("unlockList");
+    if(!unlocks.length){list.innerHTML='<div class="addon-card addon-muted">এখনো কোনো unlock event যোগ করা হয়নি। নির্ভরযোগ্য source যাচাই করে উপরের form ব্যবহার করে যোগ করুন।</div>';return;}
+    var today=new Date();today.setHours(0,0,0,0);
+    unlocks.sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+    list.innerHTML=unlocks.map(function(u){
+      var c=getCoin(u.coinId)||{name:"Unknown",symbol:"?"},d=new Date(u.date+"T00:00:00"),days=Math.round((d-today)/86400000);
+      var when=days===0?"আজ":days>0?days+" দিন পরে":Math.abs(days)+" দিন আগে";
+      var source="";
+      if(u.source){try{var url=new URL(u.source);if(url.protocol==="https:"||url.protocol==="http:")source=' · <a class="addon-link" href="'+esc(url.href)+'" target="_blank" rel="noopener noreferrer">Source ↗</a>';}catch(e){}}
+      return '<div class="addon-row"><div><strong>'+esc(c.name)+' ('+esc(c.symbol)+') · '+esc(Number(u.amount).toLocaleString("en-US"))+' tokens</strong><small>'+esc(u.date)+' · '+esc(when)+(u.percent!=null&&u.percent!==""?' · '+esc(u.percent)+'% supply':'')+source+(u.note?' · '+esc(u.note):'')+'</small></div><button class="btn addon-danger" type="button" data-delete-unlock="'+esc(u.id)+'">Delete</button></div>';
+    }).join("");
+    list.querySelectorAll("[data-delete-unlock]").forEach(function(b){b.addEventListener("click",function(){unlocks=unlocks.filter(function(u){return u.id!==b.getAttribute("data-delete-unlock");});storeWrite(unlockKey,unlocks);renderUnlocks();});});
+  }
+  document.getElementById("unlockForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var source=document.getElementById("unlockSource").value.trim();
+    if(source){try{var u=new URL(source);if(u.protocol!=="https:"&&u.protocol!=="http:")throw new Error();}catch(err){window.showToast("সঠিক http/https Source URL দিন।");return;}}
+    var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,7),coinId:document.getElementById("unlockCoin").value,date:document.getElementById("unlockDate").value,amount:Number(document.getElementById("unlockAmount").value),percent:document.getElementById("unlockPercent").value,source:source,note:document.getElementById("unlockNote").value.trim()};
+    if(!item.date||!Number.isFinite(item.amount)||item.amount<=0){window.showToast("Unlock date ও সঠিক token amount দিন।");return;}
+    unlocks.push(item);
+    if(!storeWrite(unlockKey,unlocks)){unlocks.pop();window.showToast("Storage-এ save করা যায়নি।");return;}
+    this.reset();document.getElementById("unlockDate").value=new Date().toISOString().slice(0,10);renderUnlocks();window.showToast("Unlock event সংরক্ষিত হয়েছে।");
+  });
+  function computePortfolio(){
+    var h={},realized=0;
+    transactions.forEach(function(t){
+      if(!h[t.coinId])h[t.coinId]={qty:0,cost:0,avg:0};
+      var x=h[t.coinId],q=Number(t.qty),p=Number(t.price);
+      if(t.type==="buy"){x.cost+=q*p;x.qty+=q;x.avg=x.qty?x.cost/x.qty:0;}
+      else if(t.type==="sell"&&q<=x.qty+1e-10){realized+=(p-x.avg)*q;x.qty-=q;x.cost=x.avg*x.qty;if(x.qty<1e-10){x.qty=0;x.cost=0;x.avg=0;}}
+    });
+    return {holdings:h,realized:realized};
+  }
+  function renderPortfolio(){
+    var result=computePortfolio(),h=result.holdings,rows=Object.keys(h).filter(function(id){return h[id].qty>1e-10;}),value=0,cost=0;
+    rows.forEach(function(id){var m=getMarket(id);value+=h[id].qty*(Number(m.price)||0);cost+=h[id].cost;});
+    var unrealized=value-cost;
+    document.getElementById("portfolioMetrics").innerHTML='<div class="addon-metric"><span>Market Value</span><b>'+moneySafe(value)+'</b></div><div class="addon-metric"><span>Cost Basis</span><b>'+moneySafe(cost)+'</b></div><div class="addon-metric"><span>Unrealized P/L</span><b class="'+(unrealized>=0?"pos":"neg")+'">'+moneySafe(unrealized)+'</b></div><div class="addon-metric"><span>Realized P/L</span><b class="'+(result.realized>=0?"pos":"neg")+'">'+moneySafe(result.realized)+'</b></div>';
+    var holdings=document.getElementById("portfolioHoldings");
+    if(!rows.length)holdings.textContent="এখনো কোনো open paper holding নেই।";
+    else holdings.innerHTML='<div class="addon-table-wrap"><table class="addon-table"><thead><tr><th>Coin</th><th>Quantity</th><th>Avg Cost</th><th>Market Price</th><th>Unrealized P/L</th></tr></thead><tbody>'+rows.map(function(id){var c=getCoin(id),m=getMarket(id),x=h[id],pl=x.qty*(Number(m.price)||0)-x.cost;return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+esc(x.qty.toLocaleString("en-US",{maximumFractionDigits:8}))+'</td><td>'+moneySafe(x.avg)+'</td><td>'+moneySafe(m.price)+'</td><td class="'+(pl>=0?"pos":"neg")+'">'+moneySafe(pl)+'</td></tr>';}).join("")+'</tbody></table></div>';
+    var ledger=document.getElementById("portfolioLedger");
+    if(!transactions.length)ledger.textContent="কোনো transaction নেই।";
+    else ledger.innerHTML='<div class="addon-table-wrap"><table class="addon-table"><thead><tr><th>Time</th><th>Coin</th><th>Type</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead><tbody>'+transactions.slice().reverse().map(function(t){var c=getCoin(t.coinId)||{symbol:"?"};return '<tr><td>'+esc(new Date(t.createdAt).toLocaleString())+'</td><td>'+esc(c.symbol)+'</td><td class="'+(t.type==="buy"?"pos":"neg")+'">'+esc(t.type.toUpperCase())+'</td><td>'+esc(Number(t.qty).toLocaleString("en-US",{maximumFractionDigits:8}))+'</td><td>'+moneySafe(t.price)+'</td><td>'+moneySafe(t.qty*t.price)+'</td></tr>';}).join("")+'</tbody></table></div>';
+  }
+  document.getElementById("paperForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var coinId=document.getElementById("paperCoin").value,type=document.getElementById("paperType").value,qty=Number(document.getElementById("paperQty").value),price=Number(document.getElementById("paperPrice").value);
+    if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<=0){window.showToast("Quantity ও price শূন্যের বেশি দিন।");return;}
+    if(type==="sell"){
+      var h=computePortfolio().holdings[coinId];
+      if(!h||qty>h.qty+1e-10){window.showToast("Paper sell quantity বর্তমান holding-এর বেশি হতে পারবে না।");return;}
+    }
+    transactions.push({coinId:coinId,type:type,qty:qty,price:price,createdAt:Date.now()});
+    if(!storeWrite(paperKey,transactions)){transactions.pop();window.showToast("Transaction save করা যায়নি।");return;}
+    document.getElementById("paperQty").value="";document.getElementById("paperPrice").value="";
+    renderPortfolio();window.showToast("Paper transaction ledger-এ যোগ হয়েছে।");
+  });
+  document.getElementById("useMarketPrice").addEventListener("click",function(){var m=getMarket(document.getElementById("paperCoin").value);if(Number(m.price)>0)document.getElementById("paperPrice").value=Number(m.price);else window.showToast("এই কয়েনের current market price পাওয়া যায়নি।");});
+  document.getElementById("clearPortfolio").addEventListener("click",function(){if(!transactions.length)return;if(confirm("সব paper portfolio transaction মুছে ফেলবেন?")){transactions=[];storeWrite(paperKey,transactions);renderPortfolio();}});
+  function exportBackup(){
+    var payload={app:"Crypto 50 Watch",version:1,exportedAt:new Date().toISOString(),data:{alerts:storeRead("crypto20_alerts",{}),researchNotes:researchNotes,unlocks:unlocks,paperTransactions:transactions}};
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="crypto-50-watch-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    document.getElementById("backupStatus").textContent="Backup export তৈরি হয়েছে।";
+  }
+  document.getElementById("exportBackup").addEventListener("click",exportBackup);
+  document.getElementById("restoreBackup").addEventListener("click",function(){
+    var input=document.getElementById("importBackup"),file=input.files&&input.files[0];
+    if(!file){window.showToast("প্রথমে একটি backup JSON file নির্বাচন করুন।");return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var parsed=JSON.parse(String(reader.result||"")),d=parsed&&parsed.data;
+        if(parsed.app!=="Crypto 50 Watch"||!d||typeof d.alerts!=="object"||typeof d.researchNotes!=="object"||!Array.isArray(d.unlocks)||!Array.isArray(d.paperTransactions))throw new Error("Invalid backup");
+        if(!confirm("Backup restore করলে বর্তমান local alerts, notes, unlocks ও paper ledger প্রতিস্থাপিত হবে। চালিয়ে যাবেন?"))return;
+        storeWrite("crypto20_alerts",d.alerts);storeWrite(notesKey,d.researchNotes);storeWrite(unlockKey,d.unlocks);storeWrite(paperKey,d.paperTransactions);
+        document.getElementById("backupStatus").textContent="Restore সফল হয়েছে। পেজ reload হচ্ছে…";location.reload();
+      }catch(err){window.showToast("Backup file সঠিক নয় বা পড়া যাচ্ছে না।");}
+    };
+    reader.onerror=function(){window.showToast("Backup file পড়া যায়নি।");};
+    reader.readAsText(file);
+  });
+  function renderAddonPage(page){
+    if(page==="heatmap")renderHeatmap();
+    if(page==="research")renderResearch();
+    if(page==="unlocks")renderUnlocks();
+    if(page==="portfolio")renderPortfolio();
+  }
+  var oldRender=window.render;
+  if(typeof oldRender==="function"){
+    window.render=function(){oldRender();if(document.getElementById("heatmapView"))renderAddonPage(window.currentPage);};
+  }
+  document.querySelector("[data-addon-refresh]").addEventListener("click",function(){window.loadMarket();});
+  renderResearch();renderHeatmap();renderUnlocks();renderPortfolio();
+})();
+
+</script>
 </body>
 </html>
