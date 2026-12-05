@@ -61,7 +61,7 @@ function decorateFavButtons(){
  const actions=$("#detailContent .detail-actions");
  const id=typeof currentCoinId!=="undefined"?currentCoinId:null;
  if(actions&&id&&!actions.querySelector("[data-fav]"))actions.insertAdjacentHTML("afterbegin",favButton(id));
- $("[data-fav]").forEach(b=>{
+ $$("[data-fav]").forEach(b=>{
   const active=favs.has(b.dataset.fav);
   b.classList.toggle("active",active);
   b.textContent=active?"★ Saved":"☆ Watch";
