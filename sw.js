@@ -3,6 +3,8 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./tools.css",
+  "./tools.js",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-512-maskable.png"
