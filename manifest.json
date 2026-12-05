@@ -1,7 +1,7 @@
 {
-  "name": "Crypto 50 Watch — Premium Market Radar",
+  "name": "Crypto 50 Watch — Category & History Dashboard",
   "short_name": "Crypto 50",
-  "description": "Track 50 crypto assets with market data, alerts and research notes.",
+  "description": "Browse coin categories and inspect market history, ATH and ATL references.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
