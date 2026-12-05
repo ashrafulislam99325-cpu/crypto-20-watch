@@ -1178,7 +1178,7 @@ async function fetchCoinHistory(coin){
  const response=await fetch(url,{cache:"no-store"});
  if(!response.ok)throw new Error("History API "+response.status);
  const raw=await response.json();
- const points=raw.map(x=>({time:x.timestamp||x.time_open,price:Number(x.price??x.close)})).filter(x=>x.time&&Number.isFinite(x.price));
+ const points=raw.map(x=>({time:x.timestamp||x.time_open,price:Number(x.price??x.close)})).filter(x=>x.time&&Number.isFinite(x.price)).sort((a,b)=>new Date(a.time)-new Date(b.time));
  saveStore(cacheKey,{savedAt:Date.now(),points});
  return points;
 }
