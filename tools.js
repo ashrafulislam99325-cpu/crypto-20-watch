@@ -6,8 +6,8 @@ const $$=s=>Array.from(document.querySelectorAll(s));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){if(window.showToast)showToast("Local storage পূর্ণ বা unavailable। Backup নিন।")}};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const coins=()=>window.COINS||[];
-const rows=()=>window.market||[];
+const coins=()=>typeof COINS!=="undefined"?COINS:[];
+const rows=()=>typeof market!=="undefined"?market:[];
 const byId=id=>rows().find(c=>c.id===id)||coins().find(c=>c.id===id);
 const favs=new Set(read("crypto50_favorites",[]));
 let unlocks=read("crypto50_unlocks",[]);
@@ -34,7 +34,7 @@ function toolTab(name){
  renderTool();
 }
 function showTools(){
- lastPage=window.currentPage||"overview";
+ lastPage=typeof currentPage!=="undefined"?currentPage:"overview";
  window.showPage("tools");
  toolTab(activeTool);
  window.scrollTo({top:0,behavior:"smooth"});
@@ -59,7 +59,7 @@ function decorateFavButtons(){
   if(card&&!card.querySelector("[data-fav]"))b.insertAdjacentHTML("afterend",favButton(b.dataset.details));
  });
  const actions=$("#detailContent .detail-actions");
- const id=window.currentCoinId;
+ const id=typeof currentCoinId!=="undefined"?currentCoinId:null;
  if(actions&&id&&!actions.querySelector("[data-fav]"))actions.insertAdjacentHTML("afterbegin",favButton(id));
 }
 function renderWatchlist(){
@@ -268,7 +268,7 @@ function init(){
  }
  const originalRender=window.render;
  if(typeof originalRender==="function"){
-  window.render=function(){originalRender();decorateFavButtons();if(window.currentPage==="tools")renderTool()};
+  window.render=function(){originalRender();decorateFavButtons();if(typeof currentPage!=="undefined"&&currentPage==="tools")renderTool()};
  }
  const originalDetail=window.renderCoinDetail;
  if(typeof originalDetail==="function"){
