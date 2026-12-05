@@ -1051,7 +1051,7 @@ function tickMoveText(t){
 }
 function tickMoveMarkup(c){
  const t=lastTickChanges[c.id];
- if(liveTickerReady&&!liveCoinIds.has(c.id))return `<small class="tick-move waiting" data-live-move="${c.id}">Snapshot · Binance pair নেই</small>`;
+ if(liveTickerReady&&!liveCoinIds.has(c.id))return `<small class="tick-move waiting" data-live-move="${c.id}">Snapshot · Coinbase live pair নেই</small>`;
  const cls=!t?"waiting":t.direction>0?"up":t.direction<0?"down":"flat";
  return `<small class="tick-move ${cls}" data-live-move="${c.id}">${tickMoveText(t)}</small>`;
 }
@@ -1097,29 +1097,144 @@ function updateLivePrice(coin,price,change24h,absolute24h,quoteVolume,source="Bi
  refreshTopMovers();
  checkAlerts();
 }
-const LIVE_WS_HOSTS=[
- "wss://stream.binance.com:9443/ws/",
- "wss://stream.binance.com:443/ws/",
- "wss://data-stream.binance.vision/ws/"
+const COINBASE_WS_URL="wss://ws-feed.exchange.coinbase.com";
+const COINBASE_STATIC_PRODUCTS=[
+ "BTC-USD","ETH-USD","SOL-USD","XRP-USD","ADA-USD",
+ "DOGE-USD","LINK-USD","AVAX-USD","DOT-USD","LTC-USD"
 ];
 async function startLiveTicker(){
  if(liveTickerStarted)return;
  liveTickerStarted=true;
  try{
   livePairToCoinId={};
-  COINS.forEach(c=>{livePairToCoinId[(c.symbol+"USDT").toUpperCase()]=c.id});
   liveCoinIds=new Set();
   liveTickerReady=false;
-  setLiveFeedStatus("Binance raw WebSocket চালু হচ্ছে · প্রথম live tick-এর অপেক্ষা","connecting");
-  connectLiveSocket("!ticker@arr");
+  setLiveFeedStatus("Coinbase public market feed খোঁজা হচ্ছে…","connecting");
+  let products=[];
+  try{
+   products=await fetchJsonWithTimeout("https://api.exchange.coinbase.com/products",12000);
+  }catch(error){
+   console.warn("Coinbase products list unavailable; using common USD pairs:",error);
+  }
+  if(Array.isArray(products)&&products.length){
+   const coinBySymbol=new Map(COINS.map(c=>[c.symbol.toUpperCase(),c]));
+   for(const p of products){
+    if(!p||p.quote_currency!=="USD"||p.trading_disabled===true)continue;
+    if(p.status&&p.status!=="online")continue;
+    const coin=coinBySymbol.get(String(p.base_currency||"").toUpperCase());
+    const productId=p.id||p.product_id;
+    if(!coin||!productId)continue;
+    livePairToCoinId[productId]=coin.id;
+    liveCoinIds.add(coin.id);
+   }
+  }
+  if(!Object.keys(livePairToCoinId).length){
+   for(const productId of COINBASE_STATIC_PRODUCTS){
+    const symbol=productId.split("-")[0];
+    const coin=COINS.find(c=>c.symbol===symbol);
+    if(!coin)continue;
+    livePairToCoinId[productId]=coin.id;
+    liveCoinIds.add(coin.id);
+   }
+  }
+  const productIds=Object.keys(livePairToCoinId);
+  if(!productIds.length)throw new Error("কোনো Coinbase USD market pair পাওয়া যায়নি");
+  liveTickerReady=true;
+  render();
+  setLiveFeedStatus("Coinbase public feed সংযোগ হচ্ছে · "+liveCoinIds.size+"/50 supported coins","connecting");
+  connectCoinbaseSocket(productIds);
   startLiveWatchdog();
  }catch(error){
   liveTickerStarted=false;
   const reason=error&&error.message?error.message:String(error);
-  setLiveFeedStatus("Live ticker startup error: "+reason+" · আবার চেষ্টা হবে","stale");
+  setLiveFeedStatus("Live feed চালু হয়নি: "+reason+" · আবার চেষ্টা হবে","stale");
   console.error("Live ticker startup error:",error);
   setTimeout(()=>{if(!liveTickerStarted)startLiveTicker()},15000);
  }
+}
+function connectCoinbaseSocket(productIds){
+ if(liveReconnectTimer){clearTimeout(liveReconnectTimer);liveReconnectTimer=null}
+ let socket;
+ try{socket=new WebSocket(COINBASE_WS_URL)}catch(error){
+  const reason=error&&error.message?error.message:String(error);
+  setLiveFeedStatus("Coinbase WebSocket তৈরি হয়নি: "+reason,"stale");
+  startLivePollingFallback();
+  liveReconnectTimer=setTimeout(()=>connectCoinbaseSocket(productIds),10000);
+  return;
+ }
+ liveSocket=socket;
+ let connectTimer=setTimeout(()=>{
+  if(socket.readyState!==WebSocket.OPEN){
+   setLiveFeedStatus("Coinbase WebSocket connection timeout · snapshot backup চলছে","stale");
+   startLivePollingFallback();
+   try{socket.close()}catch(e){}
+  }
+ },12000);
+ socket.onopen=()=>{
+  clearTimeout(connectTimer);
+  try{
+   socket.send(JSON.stringify({
+    type:"subscribe",
+    product_ids:productIds,
+    channels:["ticker","heartbeat"]
+   }));
+   setLiveFeedStatus("Coinbase-এ subscribe পাঠানো হয়েছে · live confirmation-এর অপেক্ষা","connecting");
+  }catch(error){
+   setLiveFeedStatus("Coinbase subscribe ব্যর্থ · snapshot backup চলছে","stale");
+   startLivePollingFallback();
+   try{socket.close()}catch(e){}
+  }
+ };
+ socket.onmessage=event=>{
+  try{
+   const message=JSON.parse(event.data);
+   if(message.type==="error"){
+    setLiveFeedStatus("Coinbase feed error: "+(message.message||message.reason||"subscription rejected"),"stale");
+    startLivePollingFallback();
+    return;
+   }
+   if(message.type==="subscriptions"){
+    liveLastMessageAt=Date.now();
+    setLiveFeedStatus("COINBASE LIVE CONNECTED · "+liveCoinIds.size+"/50 matched pairs","live");
+    if(livePollingTimer){clearInterval(livePollingTimer);livePollingTimer=null}
+    return;
+   }
+   if(message.type==="heartbeat"){
+    liveLastMessageAt=Date.now();
+    if(livePollingTimer){clearInterval(livePollingTimer);livePollingTimer=null}
+    return;
+   }
+   if(message.type!=="ticker"||!message.product_id)return;
+   const id=livePairToCoinId[message.product_id];
+   if(!id)return;
+   const coin=market.find(c=>c.id===id);
+   if(!coin)return;
+   liveLastMessageAt=Date.now();
+   const wasLive=liveCoinIds.has(id);
+   const price=Number(message.price);
+   const open=Number(message.open_24h);
+   const change=Number.isFinite(open)&&open>0&&Number.isFinite(price)?((price-open)/open)*100:coin.change;
+   const absolute=Number.isFinite(open)&&open>0&&Number.isFinite(price)?price-open:NaN;
+   const baseVolume=Number(message.volume_24h);
+   const quoteVolume=Number.isFinite(baseVolume)&&Number.isFinite(price)?baseVolume*price:NaN;
+   updateLivePrice(coin,price,change,absolute,quoteVolume,"Coinbase");
+   liveCoinIds.add(id);
+   liveTickerReady=true;
+   if(livePollingTimer){clearInterval(livePollingTimer);livePollingTimer=null}
+   setLiveFeedStatus("COINBASE LIVE TICKER · "+liveCoinIds.size+"/50 matched coins","live");
+   if(!wasLive)render();
+  }catch(error){console.warn("Coinbase live message parse error:",error)}
+ };
+ socket.onerror=()=>{
+  setLiveFeedStatus("Coinbase WebSocket network error · snapshot backup ও reconnect চলছে","stale");
+  startLivePollingFallback();
+ };
+ socket.onclose=()=>{
+  clearTimeout(connectTimer);
+  setLiveFeedStatus("Coinbase feed disconnected · reconnect চেষ্টা চলছে","stale");
+  startLivePollingFallback();
+  liveReconnectTimer=setTimeout(()=>connectCoinbaseSocket(productIds),10000);
+ };
 }
 function refreshTopMovers(){
  const rows=market.filter(c=>Number.isFinite(c.change)&&Number.isFinite(c.price));
@@ -1167,8 +1282,11 @@ function startLivePollingFallback(){
 function startLiveWatchdog(){
  if(liveWatchdogTimer)clearInterval(liveWatchdogTimer);
  liveWatchdogTimer=setInterval(()=>{
-  if(!liveLastMessageAt||Date.now()-liveLastMessageAt>15000){
+  if(!liveLastMessageAt||Date.now()-liveLastMessageAt>20000){
    if(!livePollingTimer)startLivePollingFallback();
+   if(liveSocket&&liveSocket.readyState===WebSocket.OPEN&&Date.now()-liveLastMessageAt>45000){
+    try{liveSocket.close()}catch(e){}
+   }
   }
  },5000);
 }
